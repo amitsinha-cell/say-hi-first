@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Say Hi First — Campus Dating Sim</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- START SCREEN -->
+      <section id="screen-start" class="screen active" aria-label="Welcome">
+        <div class="start-card">
+          <div class="start-badge">Campus Visual Novel · 15 Rounds</div>
+          <h1 class="brand-title">Say Hi First</h1>
+          <p class="problem-quote">
+            “I get nervous talking to new people while my confident friend makes it look easy.”
+          </p>
+          <p class="start-intro">
+            You and your confident best friend <strong>Rohan</strong> are meeting five adult college students across campus. Over 15 rounds, listen closely, breathe through the nerves, and build real connections.
+          </p>
+
+          <div class="how-to-grid">
+            <div class="how-tile">
+              <span class="how-icon">💬</span>
+              <div>
+                <strong>15 Rounds</strong>
+                <p>Pick a girl and 1 of 3 replies each turn. Great <code>+18</code>, Okay <code>+8</code>, Bad <code>−10</code>.</p>
+              </div>
+            </div>
+            <div class="how-tile">
+              <span class="how-icon">⚔️</span>
+              <div>
+                <strong>Friendly Rivalry</strong>
+                <p>Talking to her lowers the other’s score by <code>4</code>. At <code>80+</code>, <strong>Ask out</strong> locks her in.</p>
+              </div>
+            </div>
+            <div class="how-tile">
+              <span class="how-icon">🫁</span>
+              <div>
+                <strong>Nervous Meter</strong>
+                <p>Bad replies spike nerves. When high, the best line hides behind <strong>Take a breath</strong> (free action).</p>
+              </div>
+            </div>
+            <div class="how-tile">
+              <span class="how-icon">🤖</span>
+              <div>
+                <strong>AI Rival</strong>
+                <p>Rohan picks his own moves with a playful taunt—with a smart fallback if offline.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-cast" aria-label="Characters">
+            <span class="cast-pill">📚 Ananya</span>
+            <span class="cast-pill">🏃‍♀️ Riya</span>
+            <span class="cast-pill">🎨 Meera</span>
+            <span class="cast-pill">💻 Kavya</span>
+            <span class="cast-pill">🌸 Sana</span>
+          </div>
+
+          <button id="btn-start" class="btn btn-primary btn-lg">Start Playing</button>
+        </div>
+      </section>
+
+      <!-- MAIN SCREEN -->
+      <section id="screen-main" class="screen" aria-label="Campus Hub">
+        <header class="hud-bar">
+          <div class="hud-brand">
+            <span class="hud-logo">Say Hi First</span>
+            <span id="hud-round" class="hud-chip">Round 1 / 15</span>
+          </div>
+
+          <div class="hud-score">
+            <span class="score-pill player-pill">You: <strong id="hud-gf-player">0</strong> ❤️</span>
+            <span class="score-pill rival-pill">Rohan: <strong id="hud-gf-rival">0</strong> 😎</span>
+          </div>
+
+          <div class="hud-nervous">
+            <div class="nervous-label-row">
+              <span>Nerves</span>
+              <span id="hud-nervous-label" class="nervous-state">Calm</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-nervous-fill" class="meter-fill nervous-fill" style="width: 25%"></div>
+            </div>
+          </div>
+        </header>
+
+        <div id="last-event-banner" class="event-banner hidden" role="status"></div>
+
+        <div class="section-intro">
+          <h2>Who do you want to say hi to?</h2>
+          <p>Choose an available classmate to start your turn. Reach <strong>80+</strong> to ask her out.</p>
+        </div>
+
+        <div id="girls-grid" class="girls-grid"></div>
+      </section>
+
+      <!-- CONVERSATION SCREEN -->
+      <section id="screen-conversation" class="screen" aria-label="Conversation">
+        <div class="vn-top-bar">
+          <button id="btn-back-to-hub" class="btn btn-ghost btn-sm">← Back to campus</button>
+          <div class="vn-top-meta">
+            <span id="vn-round-chip" class="hud-chip">Round 1 / 15</span>
+            <div class="vn-nervous-mini">
+              <span>Nerves:</span>
+              <strong id="vn-nervous-value">25</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="vn-stage" class="vn-stage">
+          <div class="vn-portrait-col">
+            <div id="vn-avatar" class="vn-avatar">
+              <span id="vn-avatar-emoji" class="vn-avatar-emoji">📚</span>
+              <span id="vn-avatar-mood" class="vn-avatar-mood">😐</span>
+            </div>
+            <div class="vn-character-meta">
+              <h2 id="vn-name">Ananya</h2>
+              <p id="vn-role">Bookworm · English Lit</p>
+              <span id="vn-mood-badge" class="mood-badge mood-cold">Cold</span>
+            </div>
+            <div class="vn-bars">
+              <div class="mini-bar-row">
+                <span>You</span>
+                <div class="bar-track"><div id="vn-bar-player" class="bar-fill bar-player"></div></div>
+                <strong id="vn-val-player">30</strong>
+              </div>
+              <div class="mini-bar-row">
+                <span>Rohan</span>
+                <div class="bar-track"><div id="vn-bar-rival" class="bar-fill bar-rival"></div></div>
+                <strong id="vn-val-rival">30</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="vn-dialogue-col">
+            <div id="vn-rival-mention" class="rival-mention hidden"></div>
+
+            <div class="dialogue-box">
+              <p id="vn-prompt" class="dialogue-prompt"></p>
+            </div>
+
+            <!-- Choice view -->
+            <div id="vn-choices-wrap" class="choices-wrap">
+              <div id="vn-askout-wrap" class="askout-wrap hidden">
+                <button id="btn-ask-out" class="btn btn-heart">
+                  💖 Ask her out (uses turn · locks her in!)
+                </button>
+              </div>
+              <div id="vn-choices-list" class="choices-list"></div>
+            </div>
+
+            <!-- Reply view -->
+            <div id="vn-reply-wrap" class="reply-wrap hidden">
+              <div class="reply-card">
+                <div class="reply-header">
+                  <strong id="vn-reply-speaker">Ananya</strong>
+                  <div id="vn-delta-chips" class="delta-chips"></div>
+                </div>
+                <p id="vn-reply-text" class="reply-text"></p>
+              </div>
+              <div class="reply-actions">
+                <button id="btn-trigger-rival" class="btn btn-primary">End Turn → Rohan’s Move</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIVAL OVERLAY (thinking + result) -->
+      <div id="rival-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Rohan's Turn">
+        <div class="modal-card">
+          <div id="rival-thinking-view">
+            <div class="thinking-avatar">😎</div>
+            <h3>Rohan is thinking...</h3>
+            <p class="thinking-sub">Checking who he can win over next</p>
+            <div class="typing-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div id="rival-result-view" class="hidden">
+            <div class="rival-result-header">
+              <span class="rival-badge">Rohan’s Turn</span>
+              <span id="rival-source-tag" class="source-tag">AI</span>
+            </div>
+            <h3 id="rival-action-title">Rohan talked to Ananya</h3>
+            <p id="rival-action-detail" class="rival-detail"></p>
+            <div id="rival-deltas" class="delta-chips center-chips"></div>
+            <blockquote id="rival-taunt" class="rival-taunt"></blockquote>
+            <button id="btn-next-round" class="btn btn-primary">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- END SCREEN -->
+      <section id="screen-end" class="screen" aria-label="Game Over">
+        <div class="end-card">
+          <div id="end-trophy" class="end-trophy">🏆</div>
+          <h1 id="end-title" class="end-title">You Won!</h1>
+          <p id="end-reason" class="end-reason"></p>
+
+          <div class="end-scoreboard">
+            <div class="end-score-box player-box">
+              <span class="score-label">You</span>
+              <strong id="end-gf-player" class="score-big">0</strong>
+              <span id="end-aff-player" class="score-sub">0 total affection</span>
+            </div>
+            <div class="end-vs">vs</div>
+            <div class="end-score-box rival-box">
+              <span class="score-label">Rohan</span>
+              <strong id="end-gf-rival" class="score-big">0</strong>
+              <span id="end-aff-rival" class="score-sub">0 total affection</span>
+            </div>
+          </div>
+
+          <div id="end-girls-summary" class="end-girls-summary"></div>
+
+          <div class="takeaway-box">
+            <span class="takeaway-label">One Real-Life Takeaway</span>
+            <p id="end-takeaway"></p>
+          </div>
+
+          <button id="btn-restart" class="btn btn-primary btn-lg">Play Again</button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
+
