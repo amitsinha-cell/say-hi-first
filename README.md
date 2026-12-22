@@ -26,47 +26,9 @@ Then open `http://localhost:3000` (Vercel CLI) or `http://localhost:8000` (Pytho
 
 ---
 
-## Environment Variables
-
-Copy `.env.example` to `.env` for local Vercel development (`.env` is gitignored — never commit real keys):
-
-```env
-AI_API_KEY=your_api_key_here
-AI_BASE_URL=https://api.openai.com/v1
-AI_MODEL=gpt-4o-mini
-```
-
-Any **OpenAI-compatible** chat completions endpoint works (OpenAI, Groq, OpenRouter, Together, local gateways, etc.).
-
----
-
-## Deploy to Render (Recommended — Zero Build, Full AI Rival)
-
-1. Push this repository to GitHub (confirm `.env` is **not** committed — it's listed in `.gitignore`).
-2. Go to [Render](https://render.com/) → **New +** → **Web Service** (or **Blueprint** to auto-read `render.yaml`).
-3. Connect your GitHub repository with these settings:
-   - **Runtime:** `Node`
-   - **Build Command:** *(leave empty — zero dependencies!)*
-   - **Start Command:** `node server.js`
-   - **Health Check Path:** `/healthz`
-4. In **Environment Variables**, add:
-   - `AI_API_KEY`
-   - `AI_BASE_URL`
-   - `AI_MODEL`
-5. Click **Create Web Service**. `server.js` serves the static app, `/models/*.vrm`, `/assets/bg/*`, and routes `POST /api/rival` directly to `api/rival.js`.
-
----
-
-## Deploy to Vercel
-
-1. Push this repo to GitHub (confirm `.env` is **not** committed).
-2. Import the repository in [Vercel](https://vercel.com/).
-3. In **Project Settings → Environment Variables**, add:
-   - `AI_API_KEY`
-   - `AI_BASE_URL`
-   - `AI_MODEL`
-4. Click **Deploy**. Vercel serves the static files and runs `api/rival.js` at `/api/rival`.
-
+## Deployment link
+- https://say-hi-first.onrender.com
+- 
 ---
 
 ## Characters (All Adult College Students)
