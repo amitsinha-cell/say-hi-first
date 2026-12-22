@@ -440,6 +440,7 @@ function startConversation(girlId) {
     vnAvatar.classList.add("hidden");
     vn3DSlot.classList.remove("hidden");
     campus3D.clearReaction(girlId);
+    campus3D.setPlayerNervous(state.nervous);
     campus3D.setGirlMood(girlId, scene.mood);
     campus3D.setMode("conversation", girlId);
     campus3D.mount(vn3DSlot);
@@ -466,6 +467,7 @@ function renderChoicesList() {
       breathBtn.textContent = "🫁 Take a breath (free)";
       breathBtn.addEventListener("click", () => {
         takeBreath(state);
+        if (campus3D) campus3D.setPlayerNervous(state.nervous);
         el("vn-nervous-value").textContent = `${state.nervous} (${getNervousLabel(state.nervous)})`;
         renderChoicesList(true);
       });
@@ -517,6 +519,7 @@ function showPlayerReply(summary) {
 function onPlayerChoose(choice) {
   const summary = applyTalkChoice(state, "player", state.activeScene.girlId, choice);
   if (campus3D && campus3D.hasGirlModel(summary.girlId)) {
+    campus3D.setPlayerNervous(state.nervous);
     campus3D.setGirlMood(summary.girlId, summary.newMood);
     campus3D.triggerReaction(summary.girlId, summary.quality);
   }
@@ -527,6 +530,7 @@ function onPlayerAskOut() {
   const girlId = state.activeScene.girlId;
   const summary = applyAskOut(state, "player", girlId);
   if (campus3D && campus3D.hasGirlModel(girlId)) {
+    campus3D.setPlayerNervous(state.nervous);
     campus3D.setGirlMood(girlId, "crush");
     campus3D.triggerReaction(girlId, "ask_out");
   }

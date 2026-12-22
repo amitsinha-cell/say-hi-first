@@ -4,16 +4,16 @@ import { VRMLoaderPlugin, VRMHumanBoneName, VRMUtils } from "@pixiv/three-vrm";
 import { GIRLS } from "./data/girls.js";
 
 const LINEUP_LAYOUT = {
-  ananya: { x: -2.4, z: -0.85, rotY: 0.1 },
-  riya: { x: -1.2, z: -1.05, rotY: 0.05 },
-  meera: { x: 0.0, z: -1.12, rotY: 0.0 },
-  kavya: { x: 1.2, z: -1.05, rotY: -0.05 },
-  sana: { x: 2.4, z: -0.85, rotY: -0.1 },
+  ananya: { x: -2.2, z: 0.0, rotY: 0.08 },
+  riya: { x: -1.1, z: 0.0, rotY: 0.04 },
+  meera: { x: 0.0, z: 0.0, rotY: 0.0 },
+  kavya: { x: 1.1, z: 0.0, rotY: -0.04 },
+  sana: { x: 2.2, z: 0.0, rotY: -0.08 },
 };
 
 const SIDE_CHARACTERS = [
-  { id: "player", label: "You", url: "./models/player.vrm", x: -3.25, z: 1.55, rotY: 0.65, color: "#3c8d7a" },
-  { id: "rohan", label: "Rohan", url: "./models/rohan.vrm", x: 3.25, z: 1.55, rotY: -0.65, color: "#5c6bc0" },
+  { id: "player", label: "You", url: "./models/player.vrm", x: -3.45, z: 0.0, rotY: 0.25, color: "#3c8d7a" },
+  { id: "rohan", label: "Rohan", url: "./models/rohan.vrm", x: 3.45, z: 0.0, rotY: -0.25, color: "#5c6bc0" },
 ];
 
 const EXPRESSION_PRESETS = ["happy", "angry", "sad", "relaxed", "surprised"];
@@ -24,11 +24,18 @@ const MOOD_EXPRESSIONS = {
   crush: { happy: 0.72, angry: 0.0, sad: 0.0, relaxed: 0.36, surprised: 0.0 },
 };
 
-const REACTION_EXPRESSIONS = {
+const GIRL_REACTION_EXPRESSIONS = {
   great: { happy: 0.95, angry: 0.0, sad: 0.0, relaxed: 0.25, surprised: 0.0 },
-  okay: { happy: 0.45, angry: 0.0, sad: 0.0, relaxed: 0.4, surprised: 0.0 },
-  bad: { happy: 0.0, angry: 0.42, sad: 0.58, relaxed: 0.0, surprised: 0.0 },
-  ask_out: { happy: 1.0, angry: 0.0, sad: 0.0, relaxed: 0.15, surprised: 0.3 },
+  okay: { happy: 0.48, angry: 0.0, sad: 0.0, relaxed: 0.4, surprised: 0.0 },
+  bad: { happy: 0.0, angry: 0.44, sad: 0.58, relaxed: 0.0, surprised: 0.0 },
+  ask_out: { happy: 1.0, angry: 0.0, sad: 0.0, relaxed: 0.15, surprised: 0.32 },
+};
+
+const PLAYER_REACTION_EXPRESSIONS = {
+  great: { happy: 0.9, angry: 0.0, sad: 0.0, relaxed: 0.3, surprised: 0.0 },
+  okay: { happy: 0.42, angry: 0.0, sad: 0.0, relaxed: 0.38, surprised: 0.0 },
+  bad: { happy: 0.0, angry: 0.0, sad: 0.72, relaxed: 0.0, surprised: 0.28 },
+  ask_out: { happy: 1.0, angry: 0.0, sad: 0.0, relaxed: 0.25, surprised: 0.22 },
 };
 
 export function isWebGLAvailable() {
@@ -54,11 +61,6 @@ function getBone(vrm, name) {
   return null;
 }
 
-/**
- * Lowers a VRM avatar's arms from the default T-pose into a relaxed standing pose.
- * Automatically picks the Z-rotation sign that moves each elbow downward in world space
- * so it works identically for both VRM 0.x and VRM 1.0 rigs.
- */
 function lowerArmsFromTPose(vrm) {
   const leftUpper = getBone(vrm, VRMHumanBoneName.LeftUpperArm);
   const rightUpper = getBone(vrm, VRMHumanBoneName.RightUpperArm);
@@ -93,12 +95,8 @@ function lowerArmsFromTPose(vrm) {
   const leftSign = applyDownwardZ(leftUpper, leftLower, 1.24);
   const rightSign = applyDownwardZ(rightUpper, rightLower, 1.24);
 
-  if (leftLower) {
-    leftLower.rotation.set(0, 0, leftSign * 0.14);
-  }
-  if (rightLower) {
-    rightLower.rotation.set(0, 0, rightSign * 0.14);
-  }
+  if (leftLower) leftLower.rotation.set(0, 0, leftSign * 0.14);
+  if (rightLower) rightLower.rotation.set(0, 0, rightSign * 0.14);
 
   return {
     leftUpper,
@@ -108,6 +106,27 @@ function lowerArmsFromTPose(vrm) {
     leftSign,
     rightSign,
   };
+}
+
+function createContactShadowTexture() {
+  const size = 128;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 6, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(46, 33, 24, 0.42)");
+  grad.addColorStop(0.55, "rgba(46, 33, 24, 0.18)");
+  grad.addColorStop(1, "rgba(46, 33, 24, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function easeOutCubic(x) {
+  return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 }
 
 export class Campus3DScene {
@@ -122,18 +141,22 @@ export class Campus3DScene {
     this.selectedGirlId = null;
     this.lockedBy = {};
     this.moods = {};
+    this.playerNervous = 25;
     this.failedGirlIds = new Set();
     this.isLoaded = false;
     this.isReady = false;
     this.destroyed = false;
 
-    this.characters = new Map(); // id -> entry
+    this.characters = new Map();
     this.hitMeshes = [];
 
     this.clock = new THREE.Clock();
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
     this.tmpProj = new THREE.Vector3();
+
+    this.convEnterStart = 0;
+    this.convTargetX = 1.25;
 
     this.container = null;
     this.resizeObserver = null;
@@ -152,9 +175,7 @@ export class Campus3DScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMappingExposure = 1.1;
 
     this.canvas = this.renderer.domElement;
     this.canvas.className = "campus-webgl-canvas";
@@ -165,63 +186,32 @@ export class Campus3DScene {
 
     this.scene = new THREE.Scene();
 
-    // Soft warm campus backdrop fog for depth
-    this.scene.fog = new THREE.Fog("#f5ebde", 10, 22);
-
-    this.camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 40);
-    this.camera.position.set(0, 1.85, 6.2);
-    this.camera.lookAt(0, 1.0, 0);
+    this.camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 45);
+    this.camera.position.set(0, 1.35, 8.2);
+    this.camera.lookAt(0, 0.85, 0);
 
     // Warm three-point + hemisphere campus lighting
-    const hemi = new THREE.HemisphereLight("#fff7ea", "#c9b59e", 1.15);
+    const hemi = new THREE.HemisphereLight("#fff7ea", "#c9b59e", 1.25);
     this.scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight("#fff1d6", 1.35);
-    keyLight.position.set(3.5, 6.5, 5.5);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 18;
-    const d = 4.5;
-    keyLight.shadow.camera.left = -d;
-    keyLight.shadow.camera.right = d;
-    keyLight.shadow.camera.top = d;
-    keyLight.shadow.camera.bottom = -d;
-    keyLight.shadow.bias = -0.0005;
+    keyLight.position.set(3.5, 6.0, 5.5);
     this.scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight("#d6e9ff", 0.55);
     rimLight.position.set(-4.5, 3.2, -3.5);
     this.scene.add(rimLight);
 
-    // Soft transparent courtyard ground so the school background illustration shines through
-    const groundGeo = new THREE.CircleGeometry(7.8, 64);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: "#f2e7d8",
-      roughness: 0.94,
-      metalness: 0.0,
-      transparent: true,
-      opacity: 0.32,
-      depthWrite: false,
-    });
+    // Soft contact shadow texture shared by all characters to ground feet
+    this.shadowTex = createContactShadowTexture();
+
+    // Subtle grounded walkway strip (visible only in lineup mode)
+    const groundGeo = new THREE.PlaneGeometry(14, 8);
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.18 });
     this.ground = new THREE.Mesh(groundGeo, groundMat);
     this.ground.rotation.x = -Math.PI / 2;
-    this.ground.receiveShadow = true;
+    this.ground.position.y = 0;
     this.scene.add(this.ground);
-
-    // Subtle decorative walkway ring
-    const decoRingGeo = new THREE.RingGeometry(4.15, 4.3, 64);
-    const decoRingMat = new THREE.MeshBasicMaterial({
-      color: "#fff8ef",
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.35,
-      depthWrite: false,
-    });
-    this.decoRing = new THREE.Mesh(decoRingGeo, decoRingMat);
-    this.decoRing.rotation.x = -Math.PI / 2;
-    this.decoRing.position.y = 0.005;
-    this.scene.add(this.decoRing);
 
     this.loader = new GLTFLoader();
     this.loader.register((parser) => new VRMLoaderPlugin(parser));
@@ -267,12 +257,10 @@ export class Campus3DScene {
       }
 
       if (isTouch) {
-        // On phones, first tap shows the card with the "Say hi" button
         this.selectedGirlId = hitId;
         this.hoveredGirlId = hitId;
         this.onHoverGirl(hitId, { isTouch: true });
       } else {
-        // On desktop, clicking opens the conversation screen (if not locked)
         this.onSelectGirl(hitId);
       }
     };
@@ -307,7 +295,9 @@ export class Campus3DScene {
   }
 
   async loadAllModels(onProgress = () => {}) {
-    if (this.isLoaded) return { loadedCount: this.characters.size, failedGirlIds: this.failedGirlIds };
+    if (this.isLoaded) {
+      return { loadedCount: this.characters.size, failedGirlIds: this.failedGirlIds };
+    }
 
     const tasks = [
       ...GIRLS.map((g) => ({
@@ -360,8 +350,6 @@ export class Campus3DScene {
 
               vrm.scene.traverse((obj) => {
                 if (obj.isMesh) {
-                  obj.castShadow = true;
-                  obj.receiveShadow = true;
                   obj.frustumCulled = false;
                 }
               });
@@ -371,35 +359,91 @@ export class Campus3DScene {
 
               const armRig = lowerArmsFromTPose(vrm);
 
-              // Ground character so feet rest squarely at y = 0
-              vrm.scene.updateMatrixWorld(true);
-              const box = new THREE.Box3().setFromObject(vrm.scene);
-              if (Number.isFinite(box.min.y)) {
-                vrm.scene.position.y -= box.min.y;
+              // Ensure VRM internal humanoid pose & skeleton matrices are up to date
+              if (typeof vrm.update === "function") {
+                vrm.update(0);
               }
-              const size = new THREE.Vector3();
-              box.getSize(size);
-              const height = THREE.MathUtils.clamp(size.y || 1.65, 1.35, 2.05);
+              vrm.scene.updateMatrixWorld(true);
+
+              // Compute ground offset directly from world-space foot/toe bones.
+              // This is immune to skinned-mesh bind-pose boundingBox mismatches!
+              const tmpWorld = new THREE.Vector3();
+              const getWorldY = (boneName) => {
+                const b =
+                  vrm.humanoid?.getRawBoneNode?.(boneName) ||
+                  vrm.humanoid?.getNormalizedBoneNode?.(boneName);
+                if (!b) return null;
+                b.updateWorldMatrix(true, false);
+                b.getWorldPosition(tmpWorld);
+                return Number.isFinite(tmpWorld.y) ? tmpWorld.y : null;
+              };
+
+              const toeYs = [
+                getWorldY(VRMHumanBoneName.LeftToes),
+                getWorldY(VRMHumanBoneName.RightToes),
+              ].filter((y) => y !== null);
+
+              const footYs = [
+                getWorldY(VRMHumanBoneName.LeftFoot),
+                getWorldY(VRMHumanBoneName.RightFoot),
+              ].filter((y) => y !== null);
+
+              let groundY = null;
+              if (toeYs.length > 0) {
+                groundY = Math.min(...toeYs) - 0.025; // tiny sole thickness
+              } else if (footYs.length > 0) {
+                groundY = Math.min(...footYs) - 0.085; // ankle-to-sole offset
+              }
+
+              if (groundY !== null && Number.isFinite(groundY)) {
+                vrm.scene.position.y -= groundY;
+              } else {
+                // Ultimate fallback if a VRM has no foot bones
+                const box = new THREE.Box3().setFromObject(vrm.scene);
+                if (Number.isFinite(box.min.y)) {
+                  vrm.scene.position.y -= box.min.y;
+                }
+              }
+
+              vrm.scene.updateMatrixWorld(true);
+              const headWorldY = getWorldY(VRMHumanBoneName.Head);
+              const height =
+                headWorldY !== null
+                  ? THREE.MathUtils.clamp(headWorldY + 0.24, 1.4, 2.05)
+                  : 1.68;
 
               root.position.set(task.layout.x, 0, task.layout.z);
               root.rotation.y = task.layout.rotY;
 
-              // Glowing selection/hover ring beneath feet
+              // Grounding contact shadow disc pinned to the ground (world y = 0)
+              const shadowGeo = new THREE.PlaneGeometry(0.95, 0.72);
+              const shadowMat = new THREE.MeshBasicMaterial({
+                map: this.shadowTex,
+                transparent: true,
+                depthWrite: false,
+                opacity: 0.9,
+              });
+              const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+              shadow.rotation.x = -Math.PI / 2;
+              shadow.position.set(task.layout.x, 0.004, task.layout.z);
+              this.scene.add(shadow);
+
+              // Glowing selection/hover ring pinned flat on the ground (world y = 0)
               const ringGeo = new THREE.RingGeometry(0.36, 0.5, 48);
               const ringMat = new THREE.MeshBasicMaterial({
                 color: task.color,
                 transparent: true,
-                opacity: task.kind === "side" ? 0.32 : 0.0,
+                opacity: task.kind === "side" ? 0.36 : 0.0,
                 side: THREE.DoubleSide,
                 depthWrite: false,
               });
               const ring = new THREE.Mesh(ringGeo, ringMat);
               ring.rotation.x = -Math.PI / 2;
-              ring.position.y = 0.025;
-              root.add(ring);
+              ring.position.set(task.layout.x, 0.008, task.layout.z);
+              this.scene.add(ring);
 
-              // Soft outer glow halo for hovered/selected girls
-              const glowGeo = new THREE.RingGeometry(0.49, 0.64, 48);
+              // Soft outer glow halo pinned flat on the ground
+              const glowGeo = new THREE.RingGeometry(0.49, 0.65, 48);
               const glowMat = new THREE.MeshBasicMaterial({
                 color: task.color,
                 transparent: true,
@@ -409,15 +453,13 @@ export class Campus3DScene {
               });
               const glow = new THREE.Mesh(glowGeo, glowMat);
               glow.rotation.x = -Math.PI / 2;
-              glow.position.y = 0.02;
-              root.add(glow);
+              glow.position.set(task.layout.x, 0.006, task.layout.z);
+              this.scene.add(glow);
 
               let hitMesh = null;
               if (task.kind === "girl") {
                 const hitGeo = new THREE.CylinderGeometry(0.46, 0.46, height + 0.18, 16);
-                const hitMat = new THREE.MeshBasicMaterial({
-                  visible: false,
-                });
+                const hitMat = new THREE.MeshBasicMaterial({ visible: false });
                 hitMesh = new THREE.Mesh(hitGeo, hitMat);
                 hitMesh.position.y = (height + 0.18) / 2;
                 hitMesh.userData.girlId = task.id;
@@ -436,6 +478,7 @@ export class Campus3DScene {
                 root,
                 ring,
                 glow,
+                shadow,
                 hitMesh,
                 armRig,
                 headBone: getBone(vrm, VRMHumanBoneName.Head),
@@ -444,9 +487,10 @@ export class Campus3DScene {
                 homeRotY: task.layout.rotY,
                 phase: idx * 1.13,
                 currentScale: 1,
-                currentRingOpacity: task.kind === "side" ? 0.32 : 0,
+                currentRingOpacity: task.kind === "side" ? 0.36 : 0,
                 mood: this.moods[task.id] || "cold",
                 reaction: null,
+                reactionStart: 0,
                 reactionUntil: 0,
                 exprWeights: { happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0 },
                 nextBlinkAt: 1.5 + idx * 0.7,
@@ -501,6 +545,10 @@ export class Campus3DScene {
     this.lockedBy = { ...lockedBy };
   }
 
+  setPlayerNervous(val) {
+    this.playerNervous = val;
+  }
+
   setMoods(moodMap) {
     this.moods = { ...moodMap };
     for (const [id, mood] of Object.entries(this.moods)) {
@@ -515,78 +563,33 @@ export class Campus3DScene {
     if (entry) entry.mood = mood;
   }
 
-  triggerReaction(girlId, reaction, durationSec = 4.0) {
-    const entry = this.characters.get(girlId);
-    if (!entry) return;
-    if (REACTION_EXPRESSIONS[reaction]) {
-      entry.reaction = reaction;
-      entry.reactionUntil = this.clock.elapsedTime + durationSec;
+  triggerReaction(girlId, reaction, durationSec = 4.2) {
+    const now = this.clock.elapsedTime;
+    const girlEntry = this.characters.get(girlId);
+    if (girlEntry && GIRL_REACTION_EXPRESSIONS[reaction]) {
+      girlEntry.reaction = reaction;
+      girlEntry.reactionStart = now;
+      girlEntry.reactionUntil = now + durationSec;
+    }
+    const playerEntry = this.characters.get("player");
+    if (playerEntry && PLAYER_REACTION_EXPRESSIONS[reaction]) {
+      playerEntry.reaction = reaction;
+      playerEntry.reactionStart = now;
+      playerEntry.reactionUntil = now + durationSec;
     }
   }
 
   clearReaction(girlId) {
-    const entry = this.characters.get(girlId);
-    if (!entry) return;
-    entry.reaction = null;
-    entry.reactionUntil = 0;
-  }
-
-  _updateExpression(entry, t, delta) {
-    const mgr = entry.vrm?.expressionManager;
-    if (!mgr || typeof mgr.setValue !== "function") return;
-
-    // Clear expired interaction reaction
-    if (entry.reaction && t >= entry.reactionUntil) {
-      entry.reaction = null;
+    const girlEntry = this.characters.get(girlId);
+    if (girlEntry) {
+      girlEntry.reaction = null;
+      girlEntry.reactionUntil = 0;
     }
-
-    let target;
-    if (entry.reaction && REACTION_EXPRESSIONS[entry.reaction]) {
-      target = REACTION_EXPRESSIONS[entry.reaction];
-    } else if (entry.kind === "girl") {
-      target = MOOD_EXPRESSIONS[entry.mood] || MOOD_EXPRESSIONS.cold;
-    } else if (entry.id === "rohan") {
-      target = { happy: 0.35, angry: 0, sad: 0, relaxed: 0.25, surprised: 0 };
-    } else {
-      target = { happy: 0.12, angry: 0, sad: 0, relaxed: 0.2, surprised: 0 };
+    const playerEntry = this.characters.get("player");
+    if (playerEntry) {
+      playerEntry.reaction = null;
+      playerEntry.reactionUntil = 0;
     }
-
-    const blend = Math.min(1, delta * 5.5);
-    for (const key of EXPRESSION_PRESETS) {
-      const desired = target[key] || 0;
-      const next = entry.exprWeights[key] + (desired - entry.exprWeights[key]) * blend;
-      entry.exprWeights[key] = next;
-      try {
-        mgr.setValue(key, next);
-      } catch {
-        // Preset not present on this specific VRM model
-      }
-    }
-
-    // Natural subtle blink every 3–5.5 seconds
-    let blinkVal = 0;
-    if (t >= entry.nextBlinkAt) {
-      entry.blinkProgress = 0;
-      entry.nextBlinkAt = t + 3.0 + ((entry.phase * 1.7 + Math.sin(t)) % 2.4 + 2.4) % 2.4;
-    }
-    if (entry.blinkProgress >= 0) {
-      entry.blinkProgress += delta / 0.18;
-      if (entry.blinkProgress >= 1) {
-        entry.blinkProgress = -1;
-        blinkVal = 0;
-      } else {
-        blinkVal = Math.sin(entry.blinkProgress * Math.PI);
-      }
-    }
-    try {
-      mgr.setValue("blink", blinkVal);
-    } catch {
-      // Ignore if blink preset isn't supported
-    }
-  }
-
-  setSelectedGirl(girlId) {
-    this.selectedGirlId = girlId;
   }
 
   setMode(mode, girlId = null) {
@@ -596,6 +599,7 @@ export class Campus3DScene {
       this.hoveredGirlId = null;
       this.selectedGirlId = null;
       this.canvas.style.cursor = "default";
+      this.convEnterStart = this.clock.elapsedTime;
     }
     this._applyModeTransforms();
     this.resize();
@@ -604,23 +608,36 @@ export class Campus3DScene {
   _applyModeTransforms() {
     const isLineup = this.mode === "lineup";
     if (this.ground) this.ground.visible = isLineup;
-    if (this.decoRing) this.decoRing.visible = isLineup;
 
     for (const entry of this.characters.values()) {
       if (isLineup) {
         entry.root.visible = true;
-        entry.root.position.set(entry.homePos.x, entry.homePos.y, entry.homePos.z);
+        entry.shadow.visible = true;
+        entry.ring.visible = true;
+        entry.glow.visible = true;
+        entry.root.position.set(entry.homePos.x, 0, entry.homePos.z);
+        entry.shadow.position.set(entry.homePos.x, 0.004, entry.homePos.z);
+        entry.ring.position.set(entry.homePos.x, 0.008, entry.homePos.z);
+        entry.glow.position.set(entry.homePos.x, 0.006, entry.homePos.z);
         entry.root.rotation.y = entry.homeRotY;
         if (entry.hitMesh) entry.hitMesh.visible = true;
       } else {
-        const show = entry.id === this.activeConversationGirlId;
+        const show =
+          entry.id === this.activeConversationGirlId || entry.id === "player";
         entry.root.visible = show;
-        if (show) {
-          entry.root.position.set(0, 0, 0);
-          entry.root.rotation.y = 0.14;
+        entry.shadow.visible = show;
+        entry.ring.visible = show;
+        entry.glow.visible = show;
+        if (entry.hitMesh) entry.hitMesh.visible = false;
+        if (entry.id === this.activeConversationGirlId) {
+          entry.root.position.set(-this.convTargetX - 2.3, 0, 0);
+          entry.root.rotation.y = 0.42;
+          entry.root.scale.setScalar(1);
+        } else if (entry.id === "player") {
+          entry.root.position.set(this.convTargetX + 1.8, 0, 0);
+          entry.root.rotation.y = -0.42;
           entry.root.scale.setScalar(1);
         }
-        if (entry.hitMesh) entry.hitMesh.visible = false;
       }
     }
   }
@@ -646,30 +663,131 @@ export class Campus3DScene {
     const vFov = this.camera.fov * (Math.PI / 180);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
 
-    // Lineup span: player/rohan at x = ±3.25 (z = +1.55), girls in back arc (z = -0.85..-1.12)
-    const targetWidth = aspect < 0.9 ? 8.1 : 7.8;
-    const targetHeight = 2.75;
+    // All 7 characters stand on one level ground line: x from -3.45 to +3.45, z = 0
+    const targetWidth = aspect < 0.9 ? 8.2 : 8.0;
+    const targetHeight = 2.65;
 
     const distForWidth = targetWidth / (2 * Math.tan(hFov / 2));
     const distForHeight = targetHeight / (2 * Math.tan(vFov / 2));
-    // Account for front-row characters being at z = +1.55
-    const dist = Math.max(distForWidth, distForHeight) + 1.6;
+    const dist = Math.max(distForWidth, distForHeight) + 0.55;
 
-    const camY = aspect < 0.9 ? 2.35 : 1.9;
-    const lookY = aspect < 0.9 ? 0.92 : 0.96;
+    const camY = aspect < 0.9 ? 1.48 : 1.38;
+    const lookY = 0.92;
 
     this.camera.position.set(0, camY, dist);
-    this.camera.lookAt(0, lookY, 0.05);
+    this.camera.lookAt(0, lookY, 0);
   }
 
-  _frameConversationCamera() {
-    const entry = this.characters.get(this.activeConversationGirlId);
-    const h = entry ? entry.height : 1.65;
-    const eyeY = h * 0.84;
-    const lookY = h * 0.66;
-    const dist = h * 1.48;
-    this.camera.position.set(0, eyeY, dist);
-    this.camera.lookAt(0, lookY, 0);
+  _frameConversationCamera(width, height) {
+    const aspect = width / height;
+    // Place girl on left and player on right, comfortably framed above the bottom dialogue box
+    this.convTargetX = aspect < 0.75 ? 0.72 : 1.32;
+    const vFov = this.camera.fov * (Math.PI / 180);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+
+    const neededWidth = this.convTargetX * 2 + 1.85;
+    const distForWidth = neededWidth / (2 * Math.tan(hFov / 2));
+    const distForHeight = 2.65 / (2 * Math.tan(vFov / 2));
+    const dist = Math.max(distForWidth, distForHeight);
+
+    this.camera.position.set(0, 1.24, dist);
+    // Look below waist height so both characters' full upper bodies & faces sit above the dialogue box
+    this.camera.lookAt(0, 0.52, 0);
+  }
+
+  _updateExpression(entry, t, delta) {
+    const mgr = entry.vrm?.expressionManager;
+    if (!mgr || typeof mgr.setValue !== "function") return;
+
+    if (entry.reaction && t >= entry.reactionUntil) {
+      entry.reaction = null;
+    }
+
+    let target;
+    if (entry.reaction) {
+      const table =
+        entry.id === "player" ? PLAYER_REACTION_EXPRESSIONS : GIRL_REACTION_EXPRESSIONS;
+      target = table[entry.reaction] || MOOD_EXPRESSIONS.friendly;
+    } else if (entry.kind === "girl") {
+      target = MOOD_EXPRESSIONS[entry.mood] || MOOD_EXPRESSIONS.cold;
+    } else if (entry.id === "rohan") {
+      target = { happy: 0.35, angry: 0, sad: 0, relaxed: 0.25, surprised: 0 };
+    } else {
+      // Player resting face reflects nervous meter
+      target =
+        this.playerNervous >= 60
+          ? { happy: 0.0, angry: 0.0, sad: 0.32, relaxed: 0.0, surprised: 0.2 }
+          : { happy: 0.18, angry: 0.0, sad: 0.0, relaxed: 0.25, surprised: 0.0 };
+    }
+
+    const blend = Math.min(1, delta * 5.8);
+    for (const key of EXPRESSION_PRESETS) {
+      const desired = target[key] || 0;
+      const next = entry.exprWeights[key] + (desired - entry.exprWeights[key]) * blend;
+      entry.exprWeights[key] = next;
+      try {
+        mgr.setValue(key, next);
+      } catch {
+        // Preset unavailable on this VRM
+      }
+    }
+
+    let blinkVal = 0;
+    if (t >= entry.nextBlinkAt) {
+      entry.blinkProgress = 0;
+      entry.nextBlinkAt = t + 3.0 + (((entry.phase * 1.7 + Math.sin(t)) % 2.4) + 2.4) % 2.4;
+    }
+    if (entry.blinkProgress >= 0) {
+      entry.blinkProgress += delta / 0.18;
+      if (entry.blinkProgress >= 1) {
+        entry.blinkProgress = -1;
+        blinkVal = 0;
+      } else {
+        blinkVal = Math.sin(entry.blinkProgress * Math.PI);
+      }
+    }
+    try {
+      mgr.setValue("blink", blinkVal);
+    } catch {
+      // Ignore if unsupported
+    }
+  }
+
+  _computeReactionMotion(entry, t) {
+    const out = { x: 0, y: 0, z: 0, rotY: 0, armLift: 0 };
+    if (!entry.reaction) return out;
+
+    const elapsed = t - entry.reactionStart;
+    const isGirl = entry.kind === "girl";
+    const dirToOther = isGirl ? 1 : -1; // girl faces right (+x), player faces left (-x)
+
+    if (entry.reaction === "great") {
+      const hop = elapsed < 0.7 ? Math.abs(Math.sin(elapsed * Math.PI * 3.0)) * 0.1 * (1 - elapsed / 0.7) : 0;
+      const env = Math.sin(Math.min(1, elapsed / 2.2) * Math.PI);
+      out.x = dirToOther * 0.14 * env;
+      out.y = hop;
+      out.rotY = isGirl ? 0.1 * env : -0.1 * env;
+      out.armLift = 0.24 * env;
+    } else if (entry.reaction === "ask_out") {
+      const hop = elapsed < 1.0 ? Math.abs(Math.sin(elapsed * Math.PI * 3.5)) * 0.14 * (1 - elapsed / 1.0) : 0;
+      const env = Math.sin(Math.min(1, elapsed / 2.8) * Math.PI);
+      out.x = dirToOther * 0.2 * env;
+      out.y = hop;
+      out.armLift = 0.36 * env;
+    } else if (entry.reaction === "okay") {
+      const env = Math.sin(Math.min(1, elapsed / 1.8) * Math.PI);
+      out.x = dirToOther * 0.06 * env;
+      out.y = Math.sin(elapsed * 5.0) * 0.015 * env;
+      out.armLift = 0.08 * env;
+    } else if (entry.reaction === "bad") {
+      const env = Math.sin(Math.min(1, elapsed / 2.4) * Math.PI);
+      out.x = -dirToOther * 0.16 * env; // step back / recoil
+      out.rotY = isGirl ? -0.26 * env : 0.22 * env; // turn slightly away
+      out.y = -0.012 * env;
+      out.armLift = -0.05 * env;
+    }
+
+    return out;
   }
 
   _startLoop() {
@@ -682,31 +800,77 @@ export class Campus3DScene {
 
       const delta = Math.min(this.clock.getDelta(), 0.05);
       const t = this.clock.elapsedTime;
-
       const labelPositions = [];
 
       for (const entry of this.characters.values()) {
         if (!entry.root.visible) continue;
 
-        // Gentle idle sway + subtle breathing arm motion
         const sway = Math.sin(t * 1.25 + entry.phase);
         const swaySlow = Math.sin(t * 0.72 + entry.phase * 1.4);
 
-        const baseRotY =
-          this.mode === "lineup" ? entry.homeRotY : 0.14;
-        entry.root.rotation.y = baseRotY + swaySlow * 0.045;
-        entry.root.position.y = Math.sin(t * 1.8 + entry.phase) * 0.012;
+        if (this.mode === "lineup") {
+          // Keep every character firmly planted on the exact same ground level (y = 0)
+          entry.root.position.set(entry.homePos.x, 0, entry.homePos.z);
+          entry.root.rotation.y = entry.homeRotY + swaySlow * 0.04;
+          entry.shadow.position.set(entry.homePos.x, 0.004, entry.homePos.z);
+          entry.ring.position.set(entry.homePos.x, 0.008, entry.homePos.z);
+          entry.glow.position.set(entry.homePos.x, 0.006, entry.homePos.z);
+        } else {
+          // Conversation mode: girl enters smoothly from left, player from right
+          const enterT = easeOutCubic((t - this.convEnterStart) / 0.65);
+          const motion = this._computeReactionMotion(entry, t);
 
-        if (entry.armRig.leftUpper) {
-          entry.armRig.leftUpper.rotation.z =
-            entry.armRig.leftBaseZ + sway * 0.032 * entry.armRig.leftSign;
-        }
-        if (entry.armRig.rightUpper) {
-          entry.armRig.rightUpper.rotation.z =
-            entry.armRig.rightBaseZ - sway * 0.032 * entry.armRig.rightSign;
+          const isGirl = entry.id === this.activeConversationGirlId;
+          const targetBaseX = isGirl ? -this.convTargetX : this.convTargetX;
+          const startX = isGirl ? -this.convTargetX - 2.3 : this.convTargetX + 1.8;
+          const curX = startX + (targetBaseX - startX) * enterT;
+
+          const nervousFidget =
+            !isGirl && this.playerNervous >= 60
+              ? Math.sin(t * 6.5) * 0.014
+              : 0;
+
+          const enterBounce =
+            enterT < 1 ? Math.abs(Math.sin(enterT * Math.PI * 2.0)) * 0.04 * (1 - enterT) : 0;
+
+          const gx = curX + motion.x + nervousFidget;
+          const gz = motion.z;
+          entry.root.position.set(
+            gx,
+            enterBounce + motion.y,
+            gz
+          );
+          // Ground shadow & highlight ring always stay flat on the ground under each character
+          entry.shadow.position.set(gx, 0.004, gz);
+          entry.ring.position.set(gx, 0.008, gz);
+          entry.glow.position.set(gx, 0.006, gz);
+          const baseRot = isGirl ? 0.42 : -0.42;
+          entry.root.rotation.y = baseRot + swaySlow * 0.035 + motion.rotY;
+
+          // Apply arm lift during happy/excited reactions
+          const armLift = motion.armLift || 0;
+          if (entry.armRig.leftUpper) {
+            entry.armRig.leftUpper.rotation.z =
+              entry.armRig.leftBaseZ + (sway * 0.032 - armLift) * entry.armRig.leftSign;
+          }
+          if (entry.armRig.rightUpper) {
+            entry.armRig.rightUpper.rotation.z =
+              entry.armRig.rightBaseZ - (sway * 0.032 + armLift) * entry.armRig.rightSign;
+          }
         }
 
-        // Hover / selection highlight & smooth scale-up
+        if (this.mode === "lineup") {
+          if (entry.armRig.leftUpper) {
+            entry.armRig.leftUpper.rotation.z =
+              entry.armRig.leftBaseZ + sway * 0.032 * entry.armRig.leftSign;
+          }
+          if (entry.armRig.rightUpper) {
+            entry.armRig.rightUpper.rotation.z =
+              entry.armRig.rightBaseZ - sway * 0.032 * entry.armRig.rightSign;
+          }
+        }
+
+        // Hover / selection highlight
         const isHighlighted =
           this.mode === "lineup" &&
           entry.kind === "girl" &&
@@ -720,10 +884,10 @@ export class Campus3DScene {
         let targetRing = 0.0;
         let targetGlow = 0.0;
         if (entry.kind === "side") {
-          targetRing = 0.34;
+          targetRing = this.mode === "lineup" ? 0.36 : 0.32;
         } else if (isHighlighted) {
-          targetRing = 0.92;
-          targetGlow = 0.42 + Math.sin(t * 4.2) * 0.14;
+          targetRing = 0.94;
+          targetGlow = 0.44 + Math.sin(t * 4.2) * 0.14;
         } else if (lockedOwner) {
           targetRing = 0.55;
           entry.ring.material.color.set(lockedOwner === "player" ? "#d6456b" : "#5c6bc0");
@@ -732,7 +896,7 @@ export class Campus3DScene {
         }
 
         if (this.mode === "conversation") {
-          targetRing = 0.48;
+          targetRing = 0.45;
           targetGlow = 0.18 + Math.sin(t * 2.5) * 0.06;
         }
 
@@ -747,11 +911,10 @@ export class Campus3DScene {
           entry.vrm.update(delta);
         }
 
-        // Project labels for "You" and "Rohan" in lineup mode
         if (this.mode === "lineup" && entry.kind === "side" && this.container) {
           const w = this.container.clientWidth;
           const h = this.container.clientHeight;
-          this.tmpProj.set(entry.root.position.x, entry.height + 0.18, entry.root.position.z);
+          this.tmpProj.set(entry.root.position.x, entry.height + 0.16, entry.root.position.z);
           this.tmpProj.project(this.camera);
           const sx = (this.tmpProj.x * 0.5 + 0.5) * w;
           const sy = (-this.tmpProj.y * 0.5 + 0.5) * h;
@@ -780,4 +943,3 @@ export class Campus3DScene {
     this.renderer.dispose();
   }
 }
-

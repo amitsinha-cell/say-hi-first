@@ -40,6 +40,23 @@ Any **OpenAI-compatible** chat completions endpoint works (OpenAI, Groq, OpenRou
 
 ---
 
+## Deploy to Render (Recommended — Zero Build, Full AI Rival)
+
+1. Push this repository to GitHub (confirm `.env` is **not** committed — it's listed in `.gitignore`).
+2. Go to [Render](https://render.com/) → **New +** → **Web Service** (or **Blueprint** to auto-read `render.yaml`).
+3. Connect your GitHub repository with these settings:
+   - **Runtime:** `Node`
+   - **Build Command:** *(leave empty — zero dependencies!)*
+   - **Start Command:** `node server.js`
+   - **Health Check Path:** `/healthz`
+4. In **Environment Variables**, add:
+   - `AI_API_KEY`
+   - `AI_BASE_URL`
+   - `AI_MODEL`
+5. Click **Create Web Service**. `server.js` serves the static app, `/models/*.vrm`, `/assets/bg/*`, and routes `POST /api/rival` directly to `api/rival.js`.
+
+---
+
 ## Deploy to Vercel
 
 1. Push this repo to GitHub (confirm `.env` is **not** committed).

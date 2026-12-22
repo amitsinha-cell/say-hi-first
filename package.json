@@ -1,0 +1,14 @@
+{
+  "name": "say-hi-first",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Say Hi First — 3D visual-novel campus dating sim with AI rival",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+

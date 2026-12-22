@@ -160,43 +160,48 @@
 
       <!-- CONVERSATION SCREEN -->
       <section id="screen-conversation" class="screen" aria-label="Conversation">
-        <div class="vn-top-bar">
-          <button id="btn-back-to-hub" class="btn btn-ghost btn-sm">← Back to campus</button>
-          <div class="vn-top-meta">
-            <span id="vn-round-chip" class="hud-chip">Round 1 / 15</span>
-            <div class="vn-nervous-mini">
-              <span>Nerves:</span>
-              <strong id="vn-nervous-value">25</strong>
-            </div>
-          </div>
-        </div>
+        <div id="vn-stage" class="vn-stage vn-fullscreen">
+          <!-- Full-screen 3D character layer (girl on left, You on right) directly over the background -->
+          <div id="vn-3d-slot" class="vn-3d-slot hidden" aria-label="3D characters"></div>
 
-        <div id="vn-stage" class="vn-stage">
-          <div class="vn-portrait-col">
-            <div id="vn-3d-slot" class="vn-3d-slot hidden" aria-label="3D character portrait"></div>
-            <div id="vn-avatar" class="vn-avatar">
-              <span id="vn-avatar-emoji" class="vn-avatar-emoji">📚</span>
-              <span id="vn-avatar-mood" class="vn-avatar-mood">😐</span>
-            </div>
-            <div class="vn-character-meta">
-              <h2 id="vn-name">Ananya</h2>
-              <p id="vn-role">Bookworm · English Lit</p>
+          <!-- Top floating bar -->
+          <div class="vn-top-bar">
+            <button id="btn-back-to-hub" class="btn btn-ghost btn-sm">← Back to campus</button>
+            <div class="vn-char-pill">
+              <strong id="vn-name">Ananya</strong>
+              <span id="vn-role">Bookworm · Campus Library</span>
               <span id="vn-mood-badge" class="mood-badge mood-cold">Cold</span>
             </div>
-            <div class="vn-bars">
-              <div class="mini-bar-row">
-                <span>You</span>
-                <div class="bar-track"><div id="vn-bar-player" class="bar-fill bar-player"></div></div>
-                <strong id="vn-val-player">30</strong>
-              </div>
-              <div class="mini-bar-row">
-                <span>Rohan</span>
-                <div class="bar-track"><div id="vn-bar-rival" class="bar-fill bar-rival"></div></div>
-                <strong id="vn-val-rival">30</strong>
+            <div class="vn-top-meta">
+              <span id="vn-round-chip" class="hud-chip">Round 1 / 15</span>
+              <div class="vn-nervous-mini">
+                <span>Nerves:</span>
+                <strong id="vn-nervous-value">25</strong>
               </div>
             </div>
           </div>
 
+          <!-- Compact floating affection meters -->
+          <div class="vn-bars-float">
+            <div class="mini-bar-row">
+              <span>You</span>
+              <div class="bar-track"><div id="vn-bar-player" class="bar-fill bar-player"></div></div>
+              <strong id="vn-val-player">30</strong>
+            </div>
+            <div class="mini-bar-row">
+              <span>Rohan</span>
+              <div class="bar-track"><div id="vn-bar-rival" class="bar-fill bar-rival"></div></div>
+              <strong id="vn-val-rival">30</strong>
+            </div>
+          </div>
+
+          <!-- Fallback emoji avatar (only shown when 3D is unavailable) -->
+          <div id="vn-avatar" class="vn-avatar vn-avatar-fallback">
+            <span id="vn-avatar-emoji" class="vn-avatar-emoji">📚</span>
+            <span id="vn-avatar-mood" class="vn-avatar-mood">😐</span>
+          </div>
+
+          <!-- Bottom visual-novel dialogue dock -->
           <div class="vn-dialogue-col">
             <div id="vn-rival-mention" class="rival-mention hidden"></div>
 
