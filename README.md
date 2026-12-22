@@ -1,6 +1,6 @@
 # Say Hi First
 
-A warm, visual-novel browser dating sim built for a 2-hour hackathon.
+A warm, visual-novel browser dating sim built for a 6-hour hackathon.
 
 > **The Real Problem:** *“I get nervous talking to new people while my confident friend makes it look easy.”*
 
