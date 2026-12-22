@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde1e8"/>
+      <stop offset="48%" stop-color="#fce9df"/>
+      <stop offset="100%" stop-color="#f8d8c5"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="76%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#fff8e6" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#ffd5bd" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffd5bd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="patio" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eed6c4"/>
+      <stop offset="100%" stop-color="#d8b5a4"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4d8cb"/>
+      <stop offset="100%" stop-color="#e4bfb0"/>
+    </linearGradient>
+    <linearGradient id="umbPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e87ea1"/>
+      <stop offset="100%" stop-color="#c9567d"/>
+    </linearGradient>
+    <linearGradient id="umbCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6f0"/>
+      <stop offset="100%" stop-color="#f2d5cf"/>
+    </linearGradient>
+    <radialGradient id="bulb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#ffd88c" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffd88c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky & golden afternoon glow -->
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#sun)"/>
+
+  <!-- Distant campus arches -->
+  <g opacity="0.72">
+    <rect x="0" y="250" width="1280" height="230" fill="url(#wall)"/>
+    <path d="M90 480 V345 A55 55 0 0 1 200 345 V480 Z" fill="#f7dfd6"/>
+    <path d="M270 480 V345 A55 55 0 0 1 380 345 V480 Z" fill="#f7dfd6"/>
+    <path d="M450 480 V345 A55 55 0 0 1 560 345 V480 Z" fill="#f7dfd6"/>
+    <path d="M720 480 V345 A55 55 0 0 1 830 345 V480 Z" fill="#f7dfd6"/>
+    <path d="M900 480 V345 A55 55 0 0 1 1010 345 V480 Z" fill="#f7dfd6"/>
+    <path d="M1080 480 V345 A55 55 0 0 1 1190 345 V480 Z" fill="#f7dfd6"/>
+    <!-- Warm arched awning -->
+    <rect x="0" y="238" width="1280" height="20" rx="6" fill="#d9a598"/>
+  </g>
+
+  <!-- Soft background greenery & bougainvillea canopies -->
+  <g opacity="0.88">
+    <circle cx="95" cy="215" r="110" fill="#89a98b"/>
+    <circle cx="195" cy="185" r="90" fill="#9dbc9e"/>
+    <circle cx="1170" cy="210" r="115" fill="#87a689"/>
+    <circle cx="1065" cy="185" r="85" fill="#9ebba0"/>
+    <!-- Bougainvillea flower clusters -->
+    <circle cx="140" cy="165" r="42" fill="#e57699" opacity="0.85"/>
+    <circle cx="205" cy="145" r="34" fill="#ef97b2" opacity="0.85"/>
+    <circle cx="80" cy="235" r="36" fill="#d86187" opacity="0.8"/>
+    <circle cx="1110" cy="150" r="40" fill="#e57699" opacity="0.85"/>
+    <circle cx="1195" cy="180" r="46" fill="#f09bb6" opacity="0.85"/>
+    <circle cx="1030" cy="195" r="30" fill="#d86187" opacity="0.8"/>
+  </g>
+
+  <!-- Sunlit stone patio -->
+  <polygon points="0,470 1280,470 1280,720 0,720" fill="url(#patio)"/>
+  <g stroke="#d5b3a2" stroke-width="2" opacity="0.45">
+    <line x1="0" y1="520" x2="1280" y2="520"/>
+    <line x1="0" y1="585" x2="1280" y2="585"/>
+    <line x1="0" y1="660" x2="1280" y2="660"/>
+    <line x1="220" y1="470" x2="110" y2="720"/>
+    <line x1="460" y1="470" x2="390" y2="720"/>
+    <line x1="700" y1="470" x2="720" y2="720"/>
+    <line x1="940" y1="470" x2="1050" y2="720"/>
+    <line x1="1150" y1="470" x2="1270" y2="720"/>
+  </g>
+
+  <!-- Cafe tables & pastel umbrellas (left and right) -->
+  <!-- Left table -->
+  <g>
+    <rect x="265" y="340" width="8" height="205" fill="#9c6f63"/>
+    <ellipse cx="269" cy="545" rx="68" ry="18" fill="#c79b8b" opacity="0.4"/>
+    <rect x="255" y="510" width="28" height="36" rx="4" fill="#8b6257"/>
+    <ellipse cx="269" cy="498" rx="68" ry="18" fill="#fff5ef" stroke="#ddb8aa" stroke-width="3"/>
+    <!-- Left umbrella -->
+    <path d="M125 365 Q269 270 413 365 Z" fill="url(#umbPink)"/>
+    <path d="M195 365 Q269 270 343 365 Z" fill="url(#umbCream)"/>
+    <path d="M125 365 Q160 350 195 365 Q232 350 269 365 Q306 350 343 365 Q378 350 413 365" fill="none" stroke="#fff3ee" stroke-width="3"/>
+    <!-- Tiny coffee cup -->
+    <rect x="242" y="482" width="16" height="14" rx="3" fill="#fff"/>
+    <circle cx="290" cy="492" r="7" fill="#f3a6ba"/>
+  </g>
+
+  <!-- Right table -->
+  <g>
+    <rect x="985" y="350" width="8" height="205" fill="#9c6f63"/>
+    <ellipse cx="989" cy="555" rx="72" ry="18" fill="#c79b8b" opacity="0.4"/>
+    <rect x="975" y="518" width="28" height="38" rx="4" fill="#8b6257"/>
+    <ellipse cx="989" cy="505" rx="72" ry="18" fill="#fff5ef" stroke="#ddb8aa" stroke-width="3"/>
+    <!-- Right umbrella -->
+    <path d="M840 375 Q989 278 1138 375 Z" fill="url(#umbCream)"/>
+    <path d="M915 375 Q989 278 1063 375 Z" fill="url(#umbPink)"/>
+    <path d="M840 375 Q877 360 915 375 Q952 360 989 375 Q1026 360 1063 375 Q1100 360 1138 375" fill="none" stroke="#fff3ee" stroke-width="3"/>
+  </g>
+
+  <!-- Potted flowers flanking foreground -->
+  <g>
+    <polygon points="48,540 128,540 116,620 60,620" fill="#cf8a72"/>
+    <circle cx="88" cy="512" r="40" fill="#7fa281"/>
+    <circle cx="65" cy="498" r="14" fill="#f28eab"/>
+    <circle cx="102" cy="490" r="13" fill="#ffbfd1"/>
+    <circle cx="84" cy="522" r="11" fill="#e56d91"/>
+    <polygon points="1148,555 1232,555 1220,635 1160,635" fill="#cf8a72"/>
+    <circle cx="1190" cy="525" r="42" fill="#7fa281"/>
+    <circle cx="1165" cy="508" r="14" fill="#ffbfd1"/>
+    <circle cx="1210" cy="505" r="14" fill="#f28eab"/>
+    <circle cx="1188" cy="534" r="12" fill="#e56d91"/>
+  </g>
+
+  <!-- Warm hanging fairy lights -->
+  <g fill="none" stroke="#9b786a" stroke-width="2" opacity="0.7">
+    <path d="M-20 95 Q320 225 650 115 Q980 230 1300 95"/>
+    <path d="M-20 155 Q360 275 720 165 Q1020 250 1300 140"/>
+  </g>
+  <g>
+    <circle cx="120" cy="138" r="24" fill="url(#bulb)"/><circle cx="120" cy="138" r="5" fill="#fffce8"/>
+    <circle cx="245" cy="166" r="24" fill="url(#bulb)"/><circle cx="245" cy="166" r="5" fill="#fffce8"/>
+    <circle cx="385" cy="168" r="24" fill="url(#bulb)"/><circle cx="385" cy="168" r="5" fill="#fffce8"/>
+    <circle cx="520" cy="144" r="24" fill="url(#bulb)"/><circle cx="520" cy="144" r="5" fill="#fffce8"/>
+    <circle cx="650" cy="115" r="24" fill="url(#bulb)"/><circle cx="650" cy="115" r="5" fill="#fffce8"/>
+    <circle cx="800" cy="148" r="24" fill="url(#bulb)"/><circle cx="800" cy="148" r="5" fill="#fffce8"/>
+    <circle cx="955" cy="166" r="24" fill="url(#bulb)"/><circle cx="955" cy="166" r="5" fill="#fffce8"/>
+    <circle cx="1115" cy="140" r="24" fill="url(#bulb)"/><circle cx="1115" cy="140" r="5" fill="#fffce8"/>
+
+    <circle cx="180" cy="204" r="20" fill="url(#bulb)"/><circle cx="180" cy="204" r="4" fill="#fffce8"/>
+    <circle cx="340" cy="222" r="20" fill="url(#bulb)"/><circle cx="340" cy="222" r="4" fill="#fffce8"/>
+    <circle cx="500" cy="208" r="20" fill="url(#bulb)"/><circle cx="500" cy="208" r="4" fill="#fffce8"/>
+    <circle cx="860" cy="200" r="20" fill="url(#bulb)"/><circle cx="860" cy="200" r="4" fill="#fffce8"/>
+    <circle cx="1040" cy="196" r="20" fill="url(#bulb)"/><circle cx="1040" cy="196" r="4" fill="#fffce8"/>
+  </g>
+
+  <!-- Floating bokeh & cherry blossom petals -->
+  <g fill="#fff8ef" opacity="0.45">
+    <circle cx="560" cy="260" r="18"/>
+    <circle cx="695" cy="295" r="12"/>
+    <circle cx="775" cy="240" r="22"/>
+    <circle cx="430" cy="290" r="10"/>
+  </g>
+  <g fill="#f3a2ba" opacity="0.7">
+    <ellipse cx="470" cy="190" rx="8" ry="4" transform="rotate(-25 470 190)"/>
+    <ellipse cx="620" cy="235" rx="7" ry="4" transform="rotate(20 620 235)"/>
+    <ellipse cx="820" cy="310" rx="8" ry="4" transform="rotate(-40 820 310)"/>
+    <ellipse cx="320" cy="430" rx="7" ry="3.5" transform="rotate(35 320 430)"/>
+    <ellipse cx="910" cy="445" rx="8" ry="4" transform="rotate(-15 910 445)"/>
+  </g>
+</svg>
+

@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Say Hi First — Campus Dating Sim</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+          "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.6.1/lib/three-vrm.module.min.js"
+        }
+      }
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -90,9 +99,61 @@
         <div id="last-event-banner" class="event-banner hidden" role="status"></div>
 
         <div class="section-intro">
-          <h2>Who do you want to say hi to?</h2>
-          <p>Choose an available classmate to start your turn. Reach <strong>80+</strong> to ask her out.</p>
+          <div>
+            <h2>Who do you want to say hi to?</h2>
+            <p id="campus-subtitle">Hover a classmate to inspect her, or click to say hi. Reach <strong>80+</strong> to ask her out.</p>
+          </div>
+          <button id="btn-toggle-view" class="btn btn-ghost btn-sm hidden">Cards view</button>
         </div>
+
+        <!-- 3D CAMPUS LINEUP -->
+        <div id="campus-3d-wrap" class="campus-3d-wrap hidden" aria-label="3D Campus Lineup">
+          <div id="campus-3d-stage" class="campus-3d-stage"></div>
+          <div id="campus-3d-labels" class="campus-3d-labels" aria-hidden="true"></div>
+
+          <!-- Loading bar overlay -->
+          <div id="campus-3d-loading" class="campus-loading-overlay">
+            <div class="loading-box">
+              <div class="loading-title">Setting up the campus courtyard…</div>
+              <div class="loading-track">
+                <div id="campus-loading-fill" class="loading-fill" style="width: 0%"></div>
+              </div>
+              <div id="campus-loading-text" class="loading-meta">0%</div>
+            </div>
+          </div>
+
+          <!-- Hover / tap character info card -->
+          <aside id="campus-hover-card" class="campus-hover-card hidden" aria-live="polite">
+            <div class="hover-card-head">
+              <div>
+                <h3 id="hc-name">Ananya</h3>
+                <span id="hc-role" class="hc-role">Bookworm</span>
+              </div>
+              <span id="hc-mood" class="mood-badge mood-cold">Cold</span>
+            </div>
+            <p id="hc-personality" class="hc-personality"></p>
+            <div class="hc-traits">
+              <div><strong>Likes:</strong> <span id="hc-likes"></span></div>
+              <div><strong>Dislikes:</strong> <span id="hc-dislikes"></span></div>
+            </div>
+            <div class="hc-bars">
+              <div class="mini-bar-row">
+                <span>You</span>
+                <div class="bar-track"><div id="hc-bar-player" class="bar-fill bar-player"></div></div>
+                <strong id="hc-val-player">30</strong>
+              </div>
+              <div class="mini-bar-row">
+                <span>Rohan</span>
+                <div class="bar-track"><div id="hc-bar-rival" class="bar-fill bar-rival"></div></div>
+                <strong id="hc-val-rival">30</strong>
+              </div>
+            </div>
+            <div id="hc-status" class="hc-status hidden"></div>
+            <button id="hc-action-btn" class="btn btn-primary card-btn">Say hi</button>
+          </aside>
+        </div>
+
+        <div id="campus-3d-fallback-note" class="fallback-note hidden" role="status"></div>
 
         <div id="girls-grid" class="girls-grid"></div>
       </section>
@@ -112,6 +173,7 @@
 
         <div id="vn-stage" class="vn-stage">
           <div class="vn-portrait-col">
+            <div id="vn-3d-slot" class="vn-3d-slot hidden" aria-label="3D character portrait"></div>
             <div id="vn-avatar" class="vn-avatar">
               <span id="vn-avatar-emoji" class="vn-avatar-emoji">📚</span>
               <span id="vn-avatar-mood" class="vn-avatar-mood">😐</span>

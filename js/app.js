@@ -26,6 +26,13 @@ const RIVAL_API_TIMEOUT_MS = 5000;
 let state = createInitialState();
 let lastRivalBannerText = "";
 
+// 3D campus controller (loaded lazily so CDN/WebGL issues fall back cleanly to 2D cards)
+let campus3D = null;
+let scene3DState = "idle"; // "idle" | "loading" | "ready" | "fallback"
+let preferCardsView = false;
+let hoverCardGirlId = null;
+const labelEls = new Map();
+
 const el = (id) => document.getElementById(id);
 
 const screens = {
@@ -82,8 +89,212 @@ function renderHud() {
   }
 }
 
+function updateFloatingLabels(labels) {
+  const layer = el("campus-3d-labels");
+  if (!layer) return;
+
+  for (const item of labels) {
+    let node = labelEls.get(item.id);
+    if (!node) {
+      node = document.createElement("div");
+      node.className = `char-tag char-tag-${item.id}`;
+      node.textContent = item.label;
+      layer.appendChild(node);
+      labelEls.set(item.id, node);
+    }
+    if (item.visible) {
+      node.style.left = `${item.x}px`;
+      node.style.top = `${item.y}px`;
+      node.style.opacity = "1";
+    } else {
+      node.style.opacity = "0";
+    }
+  }
+}
+
+function renderHoverCard(girlId) {
+  const card = el("campus-hover-card");
+  if (!card) return;
+
+  hoverCardGirlId = girlId;
+  if (!girlId || !GIRL_MAP[girlId]) {
+    card.classList.add("hidden");
+    return;
+  }
+
+  const girl = GIRL_MAP[girlId];
+  const pScore = state.affection.player[girlId];
+  const rScore = state.affection.rival[girlId];
+  const mood = getMood(pScore);
+  const locked = state.lockedBy[girlId];
+
+  el("hc-name").textContent = girl.name;
+  el("hc-role").textContent = `${girl.role} · ${girl.major}`;
+  el("hc-personality").textContent = girl.personality;
+  el("hc-likes").textContent = girl.likes;
+  el("hc-dislikes").textContent = girl.dislikes;
+
+  const moodBadge = el("hc-mood");
+  moodBadge.className = `mood-badge mood-${mood}`;
+  moodBadge.textContent = getMoodLabel(mood);
+
+  el("hc-bar-player").style.width = `${pScore}%`;
+  el("hc-val-player").textContent = pScore;
+  el("hc-bar-rival").style.width = `${rScore}%`;
+  el("hc-val-rival").textContent = rScore;
+
+  const statusEl = el("hc-status");
+  const actionBtn = el("hc-action-btn");
+
+  if (locked === "player") {
+    statusEl.className = "hc-status tag-player";
+    statusEl.textContent = "💖 Dating You";
+    statusEl.classList.remove("hidden");
+    actionBtn.classList.add("hidden");
+  } else if (locked === "rival") {
+    statusEl.className = "hc-status tag-rival";
+    statusEl.textContent = `😎 Dating ${RIVAL.name}`;
+    statusEl.classList.remove("hidden");
+    actionBtn.classList.add("hidden");
+  } else {
+    statusEl.classList.add("hidden");
+    actionBtn.classList.remove("hidden");
+    actionBtn.className = pScore >= 80 ? "btn btn-heart card-btn" : "btn btn-primary card-btn";
+    actionBtn.textContent = pScore >= 80 ? `Talk / Ask out ${girl.name}` : `Say hi to ${girl.name}`;
+  }
+
+  card.classList.remove("hidden");
+}
+
+function showFallbackNote(message) {
+  const note = el("campus-3d-fallback-note");
+  if (!note) return;
+  if (message) {
+    note.textContent = message;
+    note.classList.remove("hidden");
+  } else {
+    note.classList.add("hidden");
+  }
+}
+
+function getMoodMap() {
+  const map = {};
+  for (const g of GIRLS) {
+    map[g.id] = getMood(state.affection.player[g.id]);
+  }
+  return map;
+}
+
+function syncMainViewMode() {
+  const wrap3D = el("campus-3d-wrap");
+  const grid = el("girls-grid");
+  const toggleBtn = el("btn-toggle-view");
+  const subtitle = el("campus-subtitle");
+  const loading = el("campus-3d-loading");
+
+  const use3D = (scene3DState === "loading" || scene3DState === "ready") && !preferCardsView;
+
+  if (use3D) {
+    wrap3D.classList.remove("hidden");
+    grid.classList.add("hidden");
+    loading.classList.toggle("hidden", scene3DState !== "loading");
+    subtitle.innerHTML =
+      "Hover (or tap on phone) a classmate to see her details, then say hi. Reach <strong>80+</strong> to ask her out.";
+    if (scene3DState === "ready") {
+      toggleBtn.classList.remove("hidden");
+      toggleBtn.textContent = "Cards view";
+      if (campus3D) {
+        campus3D.setLockedState(state.lockedBy);
+        campus3D.setMoods(getMoodMap());
+        campus3D.setMode("lineup");
+        campus3D.mount(el("campus-3d-stage"));
+      }
+    } else {
+      toggleBtn.classList.add("hidden");
+    }
+  } else {
+    wrap3D.classList.add("hidden");
+    grid.classList.remove("hidden");
+    renderHoverCard(null);
+    subtitle.innerHTML =
+      "Choose an available classmate to start your turn. Reach <strong>80+</strong> to ask her out.";
+    if (scene3DState === "ready") {
+      toggleBtn.classList.remove("hidden");
+      toggleBtn.textContent = "3D lineup";
+    } else {
+      toggleBtn.classList.add("hidden");
+    }
+  }
+}
+
+async function ensureCampus3D() {
+  if (scene3DState === "ready" || scene3DState === "loading" || scene3DState === "fallback") {
+    syncMainViewMode();
+    return;
+  }
+
+  scene3DState = "loading";
+  syncMainViewMode();
+
+  const fillEl = el("campus-loading-fill");
+  const textEl = el("campus-loading-text");
+  fillEl.style.width = "4%";
+  textEl.textContent = "Initializing 3D campus…";
+
+  try {
+    const mod = await import("./scene3d.js");
+    if (!mod.isWebGLAvailable()) {
+      throw new Error("WebGL is not available in this browser.");
+    }
+
+    campus3D = new mod.Campus3DScene({
+      onHoverGirl: (girlId) => {
+        if (state.phase === "main") {
+          renderHoverCard(girlId);
+        }
+      },
+      onSelectGirl: (girlId) => {
+        if (state.phase === "main" && girlId && !state.lockedBy[girlId]) {
+          startConversation(girlId);
+        }
+      },
+      onLabelsUpdate: updateFloatingLabels,
+    });
+
+    campus3D.setLockedState(state.lockedBy);
+    campus3D.mount(el("campus-3d-stage"));
+
+    const result = await campus3D.loadAllModels(({ percent, label }) => {
+      fillEl.style.width = `${percent}%`;
+      textEl.textContent = `${label} ${percent}%`;
+    });
+
+    if (result.loadedGirls === 0) {
+      throw new Error("No character models could be loaded.");
+    }
+
+    scene3DState = "ready";
+    if (result.failedGirlIds.size > 0) {
+      const missing = [...result.failedGirlIds].map((id) => GIRL_MAP[id]?.name || id).join(", ");
+      showFallbackNote(`Some 3D models couldn't load (${missing}), so card view is also available below.`);
+      preferCardsView = true;
+    } else {
+      showFallbackNote("");
+    }
+  } catch (err) {
+    console.warn("[3D] Falling back to 2D cards:", err);
+    scene3DState = "fallback";
+    preferCardsView = true;
+    showFallbackNote("3D view couldn't start here — using the classic character cards instead.");
+  }
+
+  syncMainViewMode();
+}
+
 function renderMainScreen() {
+  state.phase = "main";
   renderHud();
+  renderHoverCard(null);
   const grid = el("girls-grid");
   grid.innerHTML = "";
 
@@ -160,7 +371,11 @@ function renderMainScreen() {
     grid.appendChild(card);
   }
 
+  syncMainViewMode();
   showScreen("main");
+  if (scene3DState === "idle") {
+    ensureCampus3D();
+  }
 }
 
 function updateVnBars(girlId) {
@@ -189,11 +404,16 @@ function startConversation(girlId) {
 
   const girl = GIRL_MAP[girlId];
   el("vn-round-chip").textContent = `Round ${state.round} / ${state.maxRounds}`;
-  el("vn-stage").style.background = girl.bgGradient;
+  const vnStage = el("vn-stage");
+  if (girl.bgImage) {
+    vnStage.style.backgroundImage = `linear-gradient(135deg, rgba(255, 250, 243, 0.28) 0%, rgba(255, 248, 240, 0.22) 100%), url("${girl.bgImage}"), ${girl.bgGradient}`;
+  } else {
+    vnStage.style.backgroundImage = girl.bgGradient;
+  }
   el("vn-avatar").style.background = girl.avatarBg;
   el("vn-avatar-emoji").textContent = girl.emoji;
   el("vn-name").textContent = girl.name;
-  el("vn-role").textContent = `${girl.role} · ${girl.major}`;
+  el("vn-role").textContent = `${girl.role} · ${girl.location || girl.major}`;
   el("vn-prompt").textContent = scene.prompt;
 
   const mentionEl = el("vn-rival-mention");
@@ -212,6 +432,21 @@ function startConversation(girlId) {
   updateVnBars(girlId);
   renderChoicesList();
   showScreen("conversation");
+
+  // Reuse the single 3D renderer/scene for conversation portrait when available
+  const vn3DSlot = el("vn-3d-slot");
+  const vnAvatar = el("vn-avatar");
+  if (scene3DState === "ready" && campus3D && campus3D.hasGirlModel(girlId)) {
+    vnAvatar.classList.add("hidden");
+    vn3DSlot.classList.remove("hidden");
+    campus3D.clearReaction(girlId);
+    campus3D.setGirlMood(girlId, scene.mood);
+    campus3D.setMode("conversation", girlId);
+    campus3D.mount(vn3DSlot);
+  } else {
+    vn3DSlot.classList.add("hidden");
+    vnAvatar.classList.remove("hidden");
+  }
 }
 
 function renderChoicesList() {
@@ -281,12 +516,20 @@ function showPlayerReply(summary) {
 
 function onPlayerChoose(choice) {
   const summary = applyTalkChoice(state, "player", state.activeScene.girlId, choice);
+  if (campus3D && campus3D.hasGirlModel(summary.girlId)) {
+    campus3D.setGirlMood(summary.girlId, summary.newMood);
+    campus3D.triggerReaction(summary.girlId, summary.quality);
+  }
   showPlayerReply(summary);
 }
 
 function onPlayerAskOut() {
   const girlId = state.activeScene.girlId;
   const summary = applyAskOut(state, "player", girlId);
+  if (campus3D && campus3D.hasGirlModel(girlId)) {
+    campus3D.setGirlMood(girlId, "crush");
+    campus3D.triggerReaction(girlId, "ask_out");
+  }
   el("vn-prompt").textContent = GIRL_MAP[girlId].askOutLine.prompt;
   el("vn-rival-mention").classList.add("hidden");
   showPlayerReply(summary);
@@ -482,4 +725,15 @@ el("btn-ask-out").addEventListener("click", onPlayerAskOut);
 el("btn-trigger-rival").addEventListener("click", runRivalTurn);
 el("btn-next-round").addEventListener("click", finishGameOrContinue);
 el("btn-restart").addEventListener("click", restartGame);
+
+el("hc-action-btn").addEventListener("click", () => {
+  if (hoverCardGirlId && !state.lockedBy[hoverCardGirlId]) {
+    startConversation(hoverCardGirlId);
+  }
+});
+
+el("btn-toggle-view").addEventListener("click", () => {
+  preferCardsView = !preferCardsView;
+  syncMainViewMode();
+});
 

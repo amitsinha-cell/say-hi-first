@@ -102,13 +102,56 @@ Any **OpenAI-compatible** chat completions endpoint works (OpenAI, Groq, OpenRou
 │   ├── data/
 │   │   ├── girls.js    # Character metadata, colors, ask-out & rival-ahead lines
 │   │   └── scenes.js   # 45 unique scenes (135 choices + 135 replies)
+│   ├── scene3d.js      # Single Three.js + three-vrm renderer/scene & raycasting
 │   ├── game.js         # Rules engine, mood/nerves/scene picker, fallback AI
-│   └── app.js          # DOM rendering, animations, rival turn flow
+│   └── app.js          # DOM rendering, 3D integration, rival turn flow
+├── models/             # VRM 3D character models + LICENSE.md
 ├── api/
 │   └── rival.js        # Vercel serverless function (OpenAI-compatible)
 ├── .env.example        # Environment variable template
 ├── .gitignore          # Excludes .env and local files
 ├── vercel.json         # Vercel function config
 └── README.md
+```
+
+---
+
+## 3D Characters
+
+- Built **zero-build** using an `<script type="importmap">` with pinned CDN versions:
+  - `three@0.186.0`
+  - `@pixiv/three-vrm@3.6.1`
+- Uses **one WebGL renderer and one scene** shared between the campus lineup (all 5 girls + **You** and **Rohan** labeled in front) and the conversation screen portrait.
+- Automatically lowers arms from the T-pose, adds gentle idle sway, highlights hovered/tapped girls with a glowing ring + scale-up, and adapts camera framing from **380px** mobile width up to desktop.
+- Shows a loading bar and falls back cleanly to the classic 2D cards if WebGL or a model fails to load.
+
+---
+
+## 3D Model Credits & License
+
+The VRM character models in `/models` (`ananya.vrm`, `riya.vrm`, `meera.vrm`, `kavya.vrm`, `sana.vrm`, `player.vrm`, `rohan.vrm`) are distributed under the **MIT License** included in [models/LICENSE.md](models/LICENSE.md):
+
+```text
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
