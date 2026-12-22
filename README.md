@@ -28,7 +28,7 @@ Then open `http://localhost:3000` (Vercel CLI) or `http://localhost:8000` (Pytho
 
 ## Deployment link
 - https://say-hi-first.onrender.com
-- 
+  
 ---
 
 ## Characters (All Adult College Students)
