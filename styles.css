@@ -1490,3 +1490,456 @@ body {
     min-height: 330px;
   }
 }
+
+/* =========================================================
+   Landing Page (Big Title + You Left + Rohan Right + CTA)
+   ========================================================= */
+.landing-stage,
+.intro-stage {
+  position: relative;
+  width: 100%;
+  min-height: 580px;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  background:
+    linear-gradient(180deg, rgba(255, 248, 238, 0.22) 0%, rgba(245, 235, 222, 0.1) 58%, rgba(233, 218, 197, 0.36) 100%),
+    url("./assets/bg/campus.jpg") center bottom / cover no-repeat,
+    linear-gradient(180deg, #fff5e6 0%, #f5ebde 58%, #e9dac5 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 24px 30px;
+}
+
+.landing-3d-slot,
+.intro-3d-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.landing-header {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  margin-top: 6px;
+  animation: pptZoomIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.landing-title {
+  margin: 8px 0 0;
+  font-size: clamp(2.9rem, 7vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: #2e2017;
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.85),
+    0 12px 28px rgba(46, 32, 23, 0.18);
+}
+
+.landing-cta {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.landing-start-btn {
+  padding: 15px 40px;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 28px rgba(217, 107, 75, 0.38);
+}
+
+/* =========================================================
+   PPT-Style Intro Presentation Slides
+   ========================================================= */
+@keyframes pptZoomIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pptSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.intro-top-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.intro-progress-dots {
+  display: inline-flex;
+  gap: 8px;
+  background: rgba(255, 252, 247, 0.86);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.intro-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d8c8b8;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.intro-dot.active {
+  width: 26px;
+  background: var(--primary);
+}
+
+.intro-slide {
+  display: none;
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 0;
+}
+
+.intro-slide.active {
+  display: flex;
+}
+
+.ppt-card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 253, 249, 0.93);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  box-shadow: 0 20px 48px rgba(46, 38, 32, 0.16);
+  padding: 28px 26px;
+}
+
+.ppt-card.ppt-center {
+  max-width: 720px;
+  text-align: center;
+}
+
+.ppt-split {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ppt-align-right {
+  justify-content: flex-end;
+}
+
+.ppt-align-left {
+  justify-content: flex-start;
+}
+
+.ppt-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.ppt-heading {
+  margin: 0 0 8px;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.ppt-role {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ppt-body {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.ppt-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.intro-slide.active .ppt-anim {
+  opacity: 0;
+  animation: pptSlideUp 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-slide.active .ppt-d1 { animation-delay: 0.06s; }
+.intro-slide.active .ppt-d2 { animation-delay: 0.18s; }
+.intro-slide.active .ppt-d3 { animation-delay: 0.32s; }
+.intro-slide.active .ppt-d4 { animation-delay: 0.46s; }
+
+.intro-footer {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+}
+
+/* =========================================================
+   Conversation Dock: Options ABOVE bottom-half dialogue box
+   (Dialogue box cleanly covers characters' lower bodies)
+   ========================================================= */
+.vn-stage.vn-fullscreen {
+  min-height: 620px;
+  padding: 14px 18px 0;
+}
+
+.vn-stage.vn-fullscreen .vn-dialogue-col.vn-bottom-dock {
+  position: relative;
+  z-index: 6;
+  width: calc(100% + 36px);
+  max-width: none;
+  margin: auto -18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vn-bottom-dock .choices-wrap {
+  max-width: 780px;
+  width: calc(100% - 32px);
+  margin: 0 auto;
+  gap: 8px;
+}
+
+.vn-bottom-dock .choices-list {
+  gap: 7px;
+}
+
+.vn-bottom-dock .choice-btn {
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px rgba(46, 38, 32, 0.12);
+  padding: 10px 15px;
+  font-size: 0.92rem;
+}
+
+.vn-dialogue-panel {
+  width: 100%;
+  min-height: 155px;
+  border-radius: 24px 24px 0 0 !important;
+  background: linear-gradient(180deg, rgba(255, 252, 247, 0.97) 0%, rgba(248, 240, 229, 0.99) 100%) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 -12px 32px rgba(46, 38, 32, 0.16) !important;
+  padding: 18px 28px 22px !important;
+}
+
+.vn-dialogue-panel .dialogue-prompt {
+  max-width: 860px;
+  margin: 0 auto;
+  font-size: 1.04rem;
+}
+
+.vn-dialogue-panel .rival-mention {
+  max-width: 860px;
+  margin: 0 auto 10px;
+}
+
+.vn-dialogue-panel .reply-wrap {
+  max-width: 860px;
+  margin: 10px auto 0;
+}
+
+@media (max-width: 760px) {
+  .landing-stage,
+  .intro-stage {
+    min-height: 500px;
+    padding: 18px 14px 22px;
+  }
+
+  .ppt-align-right,
+  .ppt-align-left {
+    justify-content: center;
+    margin-top: auto;
+  }
+
+  .vn-stage.vn-fullscreen {
+    min-height: 560px;
+    padding: 10px 12px 0;
+  }
+
+  .vn-stage.vn-fullscreen .vn-dialogue-col.vn-bottom-dock {
+    width: calc(100% + 24px);
+    margin: auto -12px 0;
+  }
+
+  .vn-dialogue-panel {
+    min-height: 135px;
+    padding: 14px 16px 18px !important;
+  }
+}
+
+/* =========================================================
+   Unified Stage Size Across ALL Pages (Landing, Intro, Main, Conv, End)
+   ========================================================= */
+.app-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 16px 24px;
+}
+
+.landing-stage,
+.intro-stage,
+.vn-stage.vn-fullscreen,
+.end-card {
+  width: 100%;
+  height: 640px;
+  min-height: 640px;
+  max-height: 640px;
+  border-radius: 26px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* Main selection page keeps header + 3D stage inside the exact same 640px frame */
+#screen-main.active {
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+  min-height: 640px;
+  max-height: 640px;
+}
+
+#screen-main .campus-3d-wrap {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#screen-main .campus-3d-stage {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Move hover card to the left side when hovering Kavya or Sana so Sana is never blocked! */
+.campus-hover-card.hc-left {
+  right: auto;
+  left: 16px;
+}
+
+/* Auto-advance progress bar on intro slides */
+.intro-autotimer {
+  width: min(320px, 80%);
+  height: 6px;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(46, 38, 32, 0.14);
+}
+
+.intro-timer-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--player) 0%, var(--primary) 100%);
+  border-radius: 999px;
+}
+
+/* Conversation: options sit cleanly BETWEEN the characters above the bottom dialogue box,
+   so the dialogue box covers lower bodies and BOTH characters' full heads stay visible! */
+.vn-stage.vn-fullscreen {
+  padding: 14px 18px 0;
+}
+
+.vn-stage.vn-fullscreen .vn-dialogue-col.vn-bottom-dock {
+  width: calc(100% + 36px);
+  margin: auto -18px 0;
+  gap: 8px;
+}
+
+.vn-bottom-dock .choices-wrap {
+  max-width: 440px;
+  width: 92%;
+  margin: 0 auto 4px;
+  gap: 6px;
+}
+
+.vn-bottom-dock .choices-list {
+  gap: 6px;
+}
+
+.vn-bottom-dock .choice-btn {
+  padding: 8px 13px;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.vn-dialogue-panel {
+  min-height: 168px;
+  max-height: 225px;
+  overflow-y: auto;
+  padding: 16px 26px 18px !important;
+}
+
+.end-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 26px 28px;
+}
+
+@media (max-width: 760px) {
+  .landing-stage,
+  .intro-stage,
+  .vn-stage.vn-fullscreen,
+  .end-card,
+  #screen-main.active {
+    height: auto;
+    min-height: 540px;
+    max-height: none;
+  }
+
+  .vn-bottom-dock .choices-wrap {
+    max-width: 100%;
+    width: calc(100% - 20px);
+  }
+
+  .campus-hover-card.hc-left {
+    left: auto;
+  }
+}

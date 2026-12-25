@@ -17,58 +17,133 @@
   </head>
   <body>
     <div class="app-shell">
-      <!-- START SCREEN -->
+      <!-- LANDING / HOME SCREEN -->
       <section id="screen-start" class="screen active" aria-label="Welcome">
-        <div class="start-card">
-          <div class="start-badge">Campus Visual Novel · 15 Rounds</div>
-          <h1 class="brand-title">Say Hi First</h1>
-          <p class="problem-quote">
-            “I get nervous talking to new people while my confident friend makes it look easy.”
-          </p>
-          <p class="start-intro">
-            You and your confident best friend <strong>Rohan</strong> are meeting five adult college students across campus. Over 15 rounds, listen closely, breathe through the nerves, and build real connections.
-          </p>
+        <div class="landing-stage">
+          <!-- Shared 3D layer for Landing (You left, Rohan right) -->
+          <div id="landing-3d-slot" class="landing-3d-slot"></div>
+          <div id="landing-3d-labels" class="campus-3d-labels" aria-hidden="true"></div>
 
-          <div class="how-to-grid">
-            <div class="how-tile">
-              <span class="how-icon">💬</span>
-              <div>
-                <strong>15 Rounds</strong>
-                <p>Pick a girl and 1 of 3 replies each turn. Great <code>+18</code>, Okay <code>+8</code>, Bad <code>−10</code>.</p>
+          <!-- Loading bar overlay on landing -->
+          <div id="landing-loading" class="campus-loading-overlay">
+            <div class="loading-box">
+              <div class="loading-title">Loading Say Hi First…</div>
+              <div class="loading-track">
+                <div id="campus-loading-fill" class="loading-fill" style="width: 0%"></div>
               </div>
+              <div id="campus-loading-text" class="loading-meta">0%</div>
             </div>
-            <div class="how-tile">
-              <span class="how-icon">⚔️</span>
-              <div>
-                <strong>Friendly Rivalry</strong>
-                <p>Talking to her lowers the other’s score by <code>4</code>. At <code>80+</code>, <strong>Ask out</strong> locks her in.</p>
-              </div>
+          </div>
+
+          <div class="landing-header">
+            <span class="start-badge">Campus Visual Novel · 15 Rounds</span>
+            <h1 class="landing-title">Say Hi First</h1>
+          </div>
+
+          <div class="landing-cta">
+            <button id="btn-start" class="btn btn-primary btn-lg landing-start-btn">Start Game</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PPT-STYLE INTRO PRESENTATION SCREEN -->
+      <section id="screen-intro" class="screen" aria-label="Game Introduction">
+        <div class="intro-stage">
+          <div id="intro-3d-slot" class="intro-3d-slot"></div>
+
+          <div class="intro-top-bar">
+            <div class="intro-progress-dots" aria-label="Intro progress">
+              <span class="intro-dot active" data-slide="0"></span>
+              <span class="intro-dot" data-slide="1"></span>
+              <span class="intro-dot" data-slide="2"></span>
             </div>
-            <div class="how-tile">
-              <span class="how-icon">🫁</span>
-              <div>
-                <strong>Nervous Meter</strong>
-                <p>Bad replies spike nerves. When high, the best line hides behind <strong>Take a breath</strong> (free action).</p>
-              </div>
-            </div>
-            <div class="how-tile">
-              <span class="how-icon">🤖</span>
-              <div>
-                <strong>AI Rival</strong>
-                <p>Rohan picks his own moves with a playful taunt—with a smart fallback if offline.</p>
+            <button id="btn-intro-skip" class="btn btn-ghost btn-sm">Skip Intro →</button>
+          </div>
+
+          <!-- Slide 1: Game Description (PPT animated) -->
+          <div id="intro-slide-0" class="intro-slide active">
+            <div class="ppt-card ppt-center">
+              <span class="ppt-kicker ppt-anim ppt-d1">The Challenge</span>
+              <h2 class="ppt-heading ppt-anim ppt-d2">Say Hi First</h2>
+              <p class="problem-quote ppt-anim ppt-d2">
+                “I get nervous talking to new people while my confident friend makes it look easy.”
+              </p>
+              <div class="how-to-grid ppt-anim ppt-d3">
+                <div class="how-tile">
+                  <span class="how-icon">💬</span>
+                  <div>
+                    <strong>15 Rounds</strong>
+                    <p>Pick a girl &amp; 1 of 3 replies. Great <code>+18</code>, Okay <code>+8</code>, Bad <code>−10</code>.</p>
+                  </div>
+                </div>
+                <div class="how-tile">
+                  <span class="how-icon">⚔️</span>
+                  <div>
+                    <strong>Friendly Rivalry</strong>
+                    <p>Talking lowers the other’s score by <code>4</code>. At <code>80+</code>, <strong>Ask out</strong> locks her in.</p>
+                  </div>
+                </div>
+                <div class="how-tile">
+                  <span class="how-icon">🫁</span>
+                  <div>
+                    <strong>Nervous Meter</strong>
+                    <p>Bad replies spike nerves. When high, reveal the best line free with <strong>Take a breath</strong>.</p>
+                  </div>
+                </div>
+                <div class="how-tile">
+                  <span class="how-icon">🤖</span>
+                  <div>
+                    <strong>AI Rival</strong>
+                    <p>Rohan adapts each round with playful taunts — smart fallback included if offline.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="start-cast" aria-label="Characters">
-            <span class="cast-pill">📚 Ananya</span>
-            <span class="cast-pill">🏃‍♀️ Riya</span>
-            <span class="cast-pill">🎨 Meera</span>
-            <span class="cast-pill">💻 Kavya</span>
-            <span class="cast-pill">🌸 Sana</span>
+          <!-- Slide 2: User Character Intro (3D User on LEFT, Description on RIGHT) -->
+          <div id="intro-slide-1" class="intro-slide">
+            <div class="ppt-split ppt-align-right">
+              <div class="ppt-card">
+                <span class="ppt-kicker ppt-anim ppt-d1">Protagonist</span>
+                <h2 class="ppt-heading ppt-anim ppt-d2">You</h2>
+                <p class="ppt-role ppt-anim ppt-d2">Thoughtful · Slightly Nervous · Genuine Listener</p>
+                <p class="ppt-body ppt-anim ppt-d3">
+                  You overthink the first sentence, but once you take a breath and actually listen, you notice details most people rush past.
+                </p>
+                <div class="ppt-tags ppt-anim ppt-d4">
+                  <span class="cast-pill">💪 Strength: Empathy</span>
+                  <span class="cast-pill">🫁 Skill: Take a breath</span>
+                  <span class="cast-pill">🎯 Goal: Say hi first</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <button id="btn-start" class="btn btn-primary btn-lg">Start Playing</button>
+          <!-- Slide 3: Rohan Character Intro (3D Rohan on RIGHT, Description on LEFT) -->
+          <div id="intro-slide-2" class="intro-slide">
+            <div class="ppt-split ppt-align-left">
+              <div class="ppt-card">
+                <span class="ppt-kicker ppt-anim ppt-d1">Your Rival &amp; Best Friend</span>
+                <h2 class="ppt-heading ppt-anim ppt-d2">Rohan</h2>
+                <p class="ppt-role ppt-anim ppt-d2">Confident · Bold · AI-Powered Competitor</p>
+                <p class="ppt-body ppt-anim ppt-d3">
+                  Rohan walks into every room like he owns it and makes starting conversations look effortless. He’s cheering for you — right after he tries to win!
+                </p>
+                <div class="ppt-tags ppt-anim ppt-d4">
+                  <span class="cast-pill">😎 Strength: Confidence</span>
+                  <span class="cast-pill">🤖 Brain: AI Rival</span>
+                  <span class="cast-pill">🔥 Style: Friendly taunts</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="intro-footer">
+            <div class="intro-autotimer" aria-hidden="true">
+              <div id="intro-timer-fill" class="intro-timer-fill"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -106,21 +181,10 @@
           <button id="btn-toggle-view" class="btn btn-ghost btn-sm hidden">Cards view</button>
         </div>
 
-        <!-- 3D CAMPUS LINEUP -->
+        <!-- 3D CAMPUS LINEUP (5 girls only) -->
         <div id="campus-3d-wrap" class="campus-3d-wrap hidden" aria-label="3D Campus Lineup">
           <div id="campus-3d-stage" class="campus-3d-stage"></div>
           <div id="campus-3d-labels" class="campus-3d-labels" aria-hidden="true"></div>
-
-          <!-- Loading bar overlay -->
-          <div id="campus-3d-loading" class="campus-loading-overlay">
-            <div class="loading-box">
-              <div class="loading-title">Setting up the campus courtyard…</div>
-              <div class="loading-track">
-                <div id="campus-loading-fill" class="loading-fill" style="width: 0%"></div>
-              </div>
-              <div id="campus-loading-text" class="loading-meta">0%</div>
-            </div>
-          </div>
 
           <!-- Hover / tap character info card -->
           <aside id="campus-hover-card" class="campus-hover-card hidden" aria-live="polite">
@@ -201,15 +265,9 @@
             <span id="vn-avatar-mood" class="vn-avatar-mood">😐</span>
           </div>
 
-          <!-- Bottom visual-novel dialogue dock -->
-          <div class="vn-dialogue-col">
-            <div id="vn-rival-mention" class="rival-mention hidden"></div>
-
-            <div class="dialogue-box">
-              <p id="vn-prompt" class="dialogue-prompt"></p>
-            </div>
-
-            <!-- Choice view -->
+          <!-- Bottom visual-novel dock: options ABOVE the bottom-half dialogue box -->
+          <div class="vn-dialogue-col vn-bottom-dock">
+            <!-- Options / choices appear ABOVE the dialogue box -->
             <div id="vn-choices-wrap" class="choices-wrap">
               <div id="vn-askout-wrap" class="askout-wrap hidden">
                 <button id="btn-ask-out" class="btn btn-heart">
@@ -219,17 +277,23 @@
               <div id="vn-choices-list" class="choices-list"></div>
             </div>
 
-            <!-- Reply view -->
-            <div id="vn-reply-wrap" class="reply-wrap hidden">
-              <div class="reply-card">
-                <div class="reply-header">
-                  <strong id="vn-reply-speaker">Ananya</strong>
-                  <div id="vn-delta-chips" class="delta-chips"></div>
+            <!-- Bottom-half dialogue box (covers characters' lower bodies) -->
+            <div class="dialogue-box vn-dialogue-panel">
+              <div id="vn-rival-mention" class="rival-mention hidden"></div>
+              <p id="vn-prompt" class="dialogue-prompt"></p>
+
+              <!-- Reply view inside the bottom dialogue panel -->
+              <div id="vn-reply-wrap" class="reply-wrap hidden">
+                <div class="reply-card">
+                  <div class="reply-header">
+                    <strong id="vn-reply-speaker">Ananya</strong>
+                    <div id="vn-delta-chips" class="delta-chips"></div>
+                  </div>
+                  <p id="vn-reply-text" class="reply-text"></p>
                 </div>
-                <p id="vn-reply-text" class="reply-text"></p>
-              </div>
-              <div class="reply-actions">
-                <button id="btn-trigger-rival" class="btn btn-primary">End Turn → Rohan’s Move</button>
+                <div class="reply-actions">
+                  <button id="btn-trigger-rival" class="btn btn-primary">End Turn → Rohan’s Move</button>
+                </div>
               </div>
             </div>
           </div>

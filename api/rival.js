@@ -126,7 +126,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model,
         temperature: 0.7,
-        max_tokens: 160,
+        max_tokens: 512,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },

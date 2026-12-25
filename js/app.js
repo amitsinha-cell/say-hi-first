@@ -26,17 +26,22 @@ const RIVAL_API_TIMEOUT_MS = 5000;
 let state = createInitialState();
 let lastRivalBannerText = "";
 
-// 3D campus controller (loaded lazily so CDN/WebGL issues fall back cleanly to 2D cards)
+// 3D campus controller (loaded on landing so You & Rohan greet immediately)
 let campus3D = null;
 let scene3DState = "idle"; // "idle" | "loading" | "ready" | "fallback"
 let preferCardsView = false;
 let hoverCardGirlId = null;
+let currentIntroSlide = 0;
+let introAutoTimer = null;
 const labelEls = new Map();
+
+const INTRO_DURATIONS_MS = [4200, 3400, 3400];
 
 const el = (id) => document.getElementById(id);
 
 const screens = {
   start: el("screen-start"),
+  intro: el("screen-intro"),
   main: el("screen-main"),
   conversation: el("screen-conversation"),
   end: el("screen-end"),
@@ -90,7 +95,7 @@ function renderHud() {
 }
 
 function updateFloatingLabels(labels) {
-  const layer = el("campus-3d-labels");
+  const layer = el("landing-3d-labels");
   if (!layer) return;
 
   for (const item of labels) {
@@ -163,6 +168,7 @@ function renderHoverCard(girlId) {
     actionBtn.textContent = pScore >= 80 ? `Talk / Ask out ${girl.name}` : `Say hi to ${girl.name}`;
   }
 
+  card.classList.toggle("hc-left", girlId === "sana" || girlId === "kavya");
   card.classList.remove("hidden");
 }
 
@@ -190,27 +196,21 @@ function syncMainViewMode() {
   const grid = el("girls-grid");
   const toggleBtn = el("btn-toggle-view");
   const subtitle = el("campus-subtitle");
-  const loading = el("campus-3d-loading");
 
-  const use3D = (scene3DState === "loading" || scene3DState === "ready") && !preferCardsView;
+  const use3D = scene3DState === "ready" && !preferCardsView;
 
   if (use3D) {
     wrap3D.classList.remove("hidden");
     grid.classList.add("hidden");
-    loading.classList.toggle("hidden", scene3DState !== "loading");
     subtitle.innerHTML =
       "Hover (or tap on phone) a classmate to see her details, then say hi. Reach <strong>80+</strong> to ask her out.";
-    if (scene3DState === "ready") {
-      toggleBtn.classList.remove("hidden");
-      toggleBtn.textContent = "Cards view";
-      if (campus3D) {
-        campus3D.setLockedState(state.lockedBy);
-        campus3D.setMoods(getMoodMap());
-        campus3D.setMode("lineup");
-        campus3D.mount(el("campus-3d-stage"));
-      }
-    } else {
-      toggleBtn.classList.add("hidden");
+    toggleBtn.classList.remove("hidden");
+    toggleBtn.textContent = "Cards view";
+    if (campus3D) {
+      campus3D.setLockedState(state.lockedBy);
+      campus3D.setMoods(getMoodMap());
+      campus3D.setMode("lineup");
+      campus3D.mount(el("campus-3d-stage"));
     }
   } else {
     wrap3D.classList.add("hidden");
@@ -227,19 +227,71 @@ function syncMainViewMode() {
   }
 }
 
+function clearIntroTimer() {
+  if (introAutoTimer) {
+    clearTimeout(introAutoTimer);
+    introAutoTimer = null;
+  }
+}
+
+function showIntroSlide(idx) {
+  clearIntroTimer();
+  currentIntroSlide = idx;
+  state.phase = "intro";
+  showScreen("intro");
+
+  const slides = [el("intro-slide-0"), el("intro-slide-1"), el("intro-slide-2")];
+  slides.forEach((s, i) => {
+    s.classList.remove("active");
+    if (i === idx) {
+      void s.offsetWidth;
+      s.classList.add("active");
+    }
+  });
+
+  document.querySelectorAll(".intro-dot").forEach((dot, i) => {
+    dot.classList.toggle("active", i === idx);
+  });
+
+  const duration = INTRO_DURATIONS_MS[idx] || 3400;
+  const fill = el("intro-timer-fill");
+  if (fill) {
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    void fill.offsetWidth;
+    fill.style.transition = `width ${duration}ms linear`;
+    fill.style.width = "100%";
+  }
+
+  if (scene3DState === "ready" && campus3D) {
+    const modeMap = ["intro_game", "intro_player", "intro_rohan"];
+    campus3D.setMode(modeMap[idx]);
+    campus3D.mount(el("intro-3d-slot"));
+  }
+
+  // Automatically advance through all intro slides, then land on girl selection
+  introAutoTimer = setTimeout(() => {
+    if (state.phase !== "intro") return;
+    if (idx < 2) {
+      showIntroSlide(idx + 1);
+    } else {
+      state.phase = "main";
+      renderMainScreen();
+    }
+  }, duration);
+}
+
 async function ensureCampus3D() {
   if (scene3DState === "ready" || scene3DState === "loading" || scene3DState === "fallback") {
-    syncMainViewMode();
     return;
   }
 
   scene3DState = "loading";
-  syncMainViewMode();
-
+  const landingLoading = el("landing-loading");
   const fillEl = el("campus-loading-fill");
   const textEl = el("campus-loading-text");
-  fillEl.style.width = "4%";
-  textEl.textContent = "Initializing 3D campus…";
+  if (fillEl) fillEl.style.width = "4%";
+  if (textEl) textEl.textContent = "Initializing 3D characters…";
 
   try {
     const mod = await import("./scene3d.js");
@@ -262,11 +314,12 @@ async function ensureCampus3D() {
     });
 
     campus3D.setLockedState(state.lockedBy);
-    campus3D.mount(el("campus-3d-stage"));
+    campus3D.setMode("landing");
+    campus3D.mount(el("landing-3d-slot"));
 
     const result = await campus3D.loadAllModels(({ percent, label }) => {
-      fillEl.style.width = `${percent}%`;
-      textEl.textContent = `${label} ${percent}%`;
+      if (fillEl) fillEl.style.width = `${percent}%`;
+      if (textEl) textEl.textContent = `${label} ${percent}%`;
     });
 
     if (result.loadedGirls === 0) {
@@ -274,21 +327,33 @@ async function ensureCampus3D() {
     }
 
     scene3DState = "ready";
+    if (landingLoading) landingLoading.classList.add("hidden");
+
     if (result.failedGirlIds.size > 0) {
       const missing = [...result.failedGirlIds].map((id) => GIRL_MAP[id]?.name || id).join(", ");
-      showFallbackNote(`Some 3D models couldn't load (${missing}), so card view is also available below.`);
+      showFallbackNote(`Some 3D models couldn't load (${missing}), so card view is also available.`);
       preferCardsView = true;
     } else {
       showFallbackNote("");
+    }
+
+    // Re-sync current screen if user already clicked Start while loading
+    if (state.phase === "start") {
+      campus3D.setMode("landing");
+      campus3D.mount(el("landing-3d-slot"));
+    } else if (state.phase === "intro") {
+      showIntroSlide(currentIntroSlide);
+    } else if (state.phase === "main") {
+      syncMainViewMode();
     }
   } catch (err) {
     console.warn("[3D] Falling back to 2D cards:", err);
     scene3DState = "fallback";
     preferCardsView = true;
+    if (landingLoading) landingLoading.classList.add("hidden");
     showFallbackNote("3D view couldn't start here — using the classic character cards instead.");
+    if (state.phase === "main") syncMainViewMode();
   }
-
-  syncMainViewMode();
 }
 
 function renderMainScreen() {
@@ -716,6 +781,11 @@ function restartGame() {
 
 // Wire events
 el("btn-start").addEventListener("click", () => {
+  showIntroSlide(0);
+});
+
+el("btn-intro-skip").addEventListener("click", () => {
+  clearIntroTimer();
   state.phase = "main";
   renderMainScreen();
 });
@@ -740,4 +810,7 @@ el("btn-toggle-view").addEventListener("click", () => {
   preferCardsView = !preferCardsView;
   syncMainViewMode();
 });
+
+// Boot 3D scene immediately on the landing page so You & Rohan greet the player
+ensureCampus3D();
 
