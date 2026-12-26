@@ -1,4 +1,5 @@
 import { GIRLS, GIRL_MAP, RIVAL } from "./data/girls.js";
+import { sound } from "./audio.js";
 import {
   NERVOUS_HIGH_THRESHOLD,
   RIVAL_AHEAD_THRESHOLD,
@@ -119,13 +120,16 @@ function updateFloatingLabels(labels) {
 
 function renderHoverCard(girlId) {
   const card = el("campus-hover-card");
+  const wrap = el("campus-3d-wrap");
   if (!card) return;
 
   hoverCardGirlId = girlId;
   if (!girlId || !GIRL_MAP[girlId]) {
     card.classList.add("hidden");
+    if (wrap) wrap.classList.remove("has-hover");
     return;
   }
+  if (wrap) wrap.classList.add("has-hover");
 
   const girl = GIRL_MAP[girlId];
   const pScore = state.affection.player[girlId];
@@ -269,6 +273,11 @@ function showIntroSlide(idx) {
     campus3D.mount(el("intro-3d-slot"));
   }
 
+  // Male character theme plays when Rohan appears in the intro presentation
+  if (idx === 2) {
+    sound.playRohanIntro();
+  }
+
   // Automatically advance through all intro slides, then land on girl selection
   introAutoTimer = setTimeout(() => {
     if (state.phase !== "intro") return;
@@ -358,6 +367,7 @@ async function ensureCampus3D() {
 
 function renderMainScreen() {
   state.phase = "main";
+  sound.playSelection();
   renderHud();
   renderHoverCard(null);
   const grid = el("girls-grid");
@@ -420,6 +430,7 @@ function renderMainScreen() {
       const btn = document.createElement("button");
       btn.className = pScore >= 80 ? "btn btn-heart card-btn" : "btn btn-primary card-btn";
       btn.textContent = pScore >= 80 ? `Talk / Ask out ${girl.name}` : `Say hi to ${girl.name}`;
+      btn.dataset.soundSkip = "true";
       btn.addEventListener("click", () => startConversation(girl.id));
       footer.appendChild(btn);
 
@@ -462,6 +473,8 @@ function updateVnBars(girlId) {
 }
 
 function startConversation(girlId) {
+  sound.playGirlSelectClick();
+  sound.playGirlTheme(girlId);
   const scene = pickSceneForGirl(state, girlId, "player");
   state.activeScene = scene;
   state.breathTakenThisScene = false;
@@ -583,6 +596,7 @@ function showPlayerReply(summary) {
 
 function onPlayerChoose(choice) {
   const summary = applyTalkChoice(state, "player", state.activeScene.girlId, choice);
+  sound.playDialogueSfx(summary.quality);
   if (campus3D && campus3D.hasGirlModel(summary.girlId)) {
     campus3D.setPlayerNervous(state.nervous);
     campus3D.setGirlMood(summary.girlId, summary.newMood);
@@ -594,6 +608,7 @@ function onPlayerChoose(choice) {
 function onPlayerAskOut() {
   const girlId = state.activeScene.girlId;
   const summary = applyAskOut(state, "player", girlId);
+  sound.playDialogueSfx("ask_out");
   if (campus3D && campus3D.hasGirlModel(girlId)) {
     campus3D.setPlayerNervous(state.nervous);
     campus3D.setGirlMood(girlId, "crush");
@@ -724,15 +739,21 @@ function showRivalResultModal({ title, detail, taunt, source, actorDelta, otherD
 
 function finishGameOrContinue() {
   el("rival-modal").classList.add("hidden");
+  const finishedRound = state.round;
   const result = advanceRound(state);
   if (result) {
     renderEndScreen(result);
   } else {
     renderMainScreen();
+    // Play midtime chime right after Round 8 is over
+    if (finishedRound === 8) {
+      sound.playMidtimeOnce();
+    }
   }
 }
 
 function renderEndScreen(result) {
+  sound.playEndResult(result.winner);
   const titleMap = {
     player: "You Won! 🎉",
     rival: `${RIVAL.name} Won This Time`,
@@ -773,6 +794,7 @@ function renderEndScreen(result) {
 }
 
 function restartGame() {
+  sound.resetMidtime();
   state = createInitialState();
   lastRivalBannerText = "";
   state.phase = "main";
@@ -811,6 +833,43 @@ el("btn-toggle-view").addEventListener("click", () => {
   syncMainViewMode();
 });
 
-// Boot 3D scene immediately on the landing page so You & Rohan greet the player
+// Sound On/Off toggle button
+function updateSoundToggleUI() {
+  const btn = el("btn-sound-toggle");
+  const icon = el("sound-toggle-icon");
+  const label = el("sound-toggle-label");
+  if (!btn) return;
+  const on = sound.isEnabled();
+  btn.classList.toggle("muted", !on);
+  btn.setAttribute("aria-pressed", String(on));
+  if (icon) icon.textContent = on ? "🔊" : "🔇";
+  if (label) label.textContent = on ? "Sound On" : "Sound Off";
+}
+
+const soundToggleBtn = el("btn-sound-toggle");
+if (soundToggleBtn) {
+  soundToggleBtn.dataset.soundSkip = "true";
+  soundToggleBtn.addEventListener("click", () => {
+    sound.toggle();
+    updateSoundToggleUI();
+    if (sound.isEnabled()) sound.playUiClick();
+  });
+}
+updateSoundToggleUI();
+
+// Mark the 3D hover card action button so it plays the girl-select click instead of generic UI click
+const hcActionBtn = el("hc-action-btn");
+if (hcActionBtn) hcActionBtn.dataset.soundSkip = "true";
+
+// Global UI button click sound for every button in the app
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.soundSkip === "true") return;
+  sound.playUiClick();
+});
+
+// Start overlapped home ambience & boot 3D scene on landing page
+sound.playHome();
 ensureCampus3D();
 

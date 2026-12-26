@@ -53,6 +53,9 @@ const MIME_TYPES = {
   ".vrm": "model/gltf-binary",
   ".glb": "model/gltf-binary",
   ".gltf": "model/gltf+json",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
@@ -203,8 +206,8 @@ const server = http.createServer(async (req, res) => {
       "X-Content-Type-Options": "nosniff",
     };
 
-    // Cache heavy VRM models & backgrounds cleanly; keep HTML/JS fresh
-    if (ext === ".vrm" || ext === ".jpg" || ext === ".png" || ext === ".svg") {
+    // Cache heavy VRM models, backgrounds & audio cleanly; keep HTML/JS fresh
+    if (ext === ".vrm" || ext === ".jpg" || ext === ".png" || ext === ".svg" || ext === ".mp3") {
       headers["Cache-Control"] = "public, max-age=86400";
     } else {
       headers["Cache-Control"] = "no-cache";
